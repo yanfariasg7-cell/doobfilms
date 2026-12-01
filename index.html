@@ -354,8 +354,8 @@ footer{color:var(--mid);font-size:13px;padding:40px 0 30px}
 .days .wrap::-webkit-scrollbar{display:none}
 .days button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:13px;cursor:pointer}
 .days button b{display:inline-grid;place-items:center;min-width:30px;height:26px;border-radius:999px;background:var(--line);font-size:12px}
-.days button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
-.days button[aria-pressed="true"] b{background:var(--acc);color:#000}
+.days button[aria-pressed="true"]{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 14%,var(--card))}
+.days button[aria-pressed="true"] b{background:var(--yel);color:var(--bg)}
 body.otherday main>.view,body.otherday .tabs,body.otherday .bbar{display:none!important}
 body.otherday #v-day{display:block!important}
 #v-day .dl{display:grid;gap:12px;margin:14px 0 22px}
@@ -363,7 +363,7 @@ body.otherday #v-day{display:block!important}
 #v-day .dc h3{margin:0 0 4px;font-size:16px}
 #v-day .dc p{margin:0;color:var(--mid);font-size:14px;line-height:1.45}
 #v-day .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--mid);margin-bottom:8px}
-#v-day .tag.y{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+#v-day .tag.y{background:color-mix(in srgb,var(--yel) 22%,transparent);color:var(--yel)}
 </style>
 </head>
 <body>
@@ -883,8 +883,13 @@ setInterval(()=>{flush();if(!live&&navigator.onLine)pull()},20000);
 
 setNet();flush();pull().then(()=>{});startLive();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
 
+}
+</script>
+<script>
+(function(){
+const $=q=>document.querySelector(q);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===== Dias da CCXP ===== */
 const DAYS=[
  {id:'03',dw:'Qui',t:'Marvel Day',live:1},
@@ -905,8 +910,9 @@ function renderDays(){
   <p class="hint">Roteiro, storyboard, tarefas e referências deste dia entram aqui assim que forem fechados.</p>`;
  }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;curDay=b.dataset.day;try{localStorage.setItem('doob-day',curDay)}catch(_){}renderDays();window.scrollTo({top:0,behavior:'smooth'})});
-renderDays();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;curDay=b.dataset.day;try{localStorage.setItem('doob-day',curDay)}catch(_){}try{renderDays()}catch(e){console.error(e)}window.scrollTo({top:0,behavior:'smooth'})});
+try{renderDays()}catch(e){console.error(e)}
+})();
 </script>
 </body>
 </html>
