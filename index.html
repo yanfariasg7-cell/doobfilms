@@ -348,19 +348,37 @@ html[data-skin=doob] .bbar button[aria-current=page]{color:#141414}
 .toast.on{opacity:1;transform:translateX(-50%)}
 footer{color:var(--mid);font-size:13px;padding:40px 0 30px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.days{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:19;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.days .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.days .wrap::-webkit-scrollbar{display:none}
+.days button{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:13px;cursor:pointer}
+.days button b{display:inline-grid;place-items:center;min-width:30px;height:26px;border-radius:999px;background:var(--line);font-size:12px}
+.days button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.days button[aria-pressed="true"] b{background:var(--acc);color:#000}
+body.otherday main>.view,body.otherday .tabs,body.otherday .bbar{display:none!important}
+body.otherday #v-day{display:block!important}
+#v-day .dl{display:grid;gap:12px;margin:14px 0 22px}
+#v-day .dc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+#v-day .dc h3{margin:0 0 4px;font-size:16px}
+#v-day .dc p{margin:0;color:var(--mid);font-size:14px;line-height:1.45}
+#v-day .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--mid);margin-bottom:8px}
+#v-day .tag.y{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand" aria-label="Doobfilms">DOOB<i>FILMS</i><b>.</b></div>
-  <span class="day">CCXP26 · Marvel Day · Qui 03.12</span>
+  <span class="day" id="dayLbl">CCXP26 · Marvel Day · Qui 03.12</span>
   <span class="net" id="net" data-s="sync" role="status">Conectando…</span>
   <nav class="tabs" id="tabs" aria-label="Seções"></nav>
   <button class="skin" id="skinBtn" aria-label="Tema do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg></button>
   <button class="me" id="meBtn" aria-label="Trocar pessoa"><span class="av" id="meAv">?</span><span class="nm" id="meNm"></span></button>
 </div></header>
 
+<nav class="days" aria-label="Dias da CCXP"><div class="wrap" id="days"></div></nav>
 <main class="wrap">
+  <section class="view" id="v-day"></section>
   <section class="view" id="v-hoje" aria-labelledby="h-hoje"></section>
   <section class="view" id="v-equipe" aria-labelledby="h-equipe"></section>
   <section class="view" id="v-roteiro">
@@ -403,7 +421,7 @@ footer{color:var(--mid);font-size:13px;padding:40px 0 30px}
 <div class="who" id="who" role="dialog" aria-modal="true" aria-labelledby="whoT"><div class="wrap">
   <div class="brand" style="font-size:24px">DOOB<i>FILMS</i><b>.</b></div>
   <h1 id="whoT">Quem está usando?</h1>
-  <p class="lead">O app se ajusta à tua função no Marvel Day.</p>
+  <p class="lead">O app se ajusta à tua função na CCXP26.</p>
   <div class="people" id="people"></div>
   <p class="status" id="whoSt"></p>
 </div></div>
@@ -866,6 +884,29 @@ setInterval(()=>{flush();if(!live&&navigator.onLine)pull()},20000);
 setNet();flush();pull().then(()=>{});startLive();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+/* ===== Dias da CCXP ===== */
+const DAYS=[
+ {id:'03',dw:'Qui',t:'Marvel Day',live:1},
+ {id:'04',dw:'Sex',t:'Senhor dos Anéis',palco:'Painel Fellowship Forever no Palco Thunder: elenco da Sociedade do Anel reunido.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.']]},
+ {id:'05',dw:'Sáb',t:'Percy Jackson',palco:'Painel de Percy Jackson no Palco Thunder.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.'],['Entrega final · Aftermovie Marvel Day','Versão final do filme do dia 03, com os ajustes do cliente.']]},
+ {id:'06',dw:'Dom',t:'Harry Potter',palco:'Harry Potter no Palco Thunder. Duna também está neste dia.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.']]}
+];
+let curDay=(()=>{try{return localStorage.getItem('doob-day')||'03'}catch(e){return '03'}})();
+function renderDays(){
+ $('#days').innerHTML=DAYS.map(d=>`<button data-day="${d.id}" aria-pressed="${d.id===curDay}"><b>${d.id}</b>${d.t}</button>`).join('');
+ const d=DAYS.find(x=>x.id===curDay)||DAYS[0];
+ $('#dayLbl').textContent=`CCXP26 · ${d.t} · ${d.dw} ${d.id}.12`;
+ document.body.classList.toggle('otherday',!d.live);
+ if(!d.live){
+  $('#v-day').innerHTML=`<h1>${d.t}</h1><p class="lead">${d.dw}, ${d.id}/12 · só highlights neste dia.</p>
+  <h2>Entregas</h2><div class="dl">${d.ent.map((e,i)=>`<div class="dc"><span class="tag${i<2?' y':''}">${i<2?'Highlight':'Entrega'}</span><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p></div>`).join('')}</div>
+  <h2>No Palco Thunder</h2><div class="dl"><div class="dc"><p>${esc(d.palco)}</p></div></div>
+  <p class="hint">Roteiro, storyboard, tarefas e referências deste dia entram aqui assim que forem fechados.</p>`;
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;curDay=b.dataset.day;try{localStorage.setItem('doob-day',curDay)}catch(_){}renderDays();window.scrollTo({top:0,behavior:'smooth'})});
+renderDays();
 </script>
 </body>
 </html>
