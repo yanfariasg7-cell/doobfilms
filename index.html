@@ -902,6 +902,15 @@ const openSkins=()=>{openSheet('Tema do app',`<div class="skins" id="skins">${SK
  $('#skins').addEventListener('click',e=>{const b=e.target.closest('[data-skin]');if(!b)return;skin=b.dataset.skin;store.set('doob-skin',skin);applySkin(skin);$('#skins').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})};
 $('#skinBtn').addEventListener('click',openSkins);
 
+/* ---------- trazer progresso do link antigo + guardar dados de forma persistente ---------- */
+try{const m=location.hash.match(/import=([A-Za-z0-9_\-]+)/);if(m){const raw=decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));const d=JSON.parse(raw);
+ if(d&&d.c&&typeof d.c==='object')Object.entries(d.c).forEach(([id,v])=>{if(/^t[0-9]{2,3}$/.test(id)&&v&&(!checks[id]||(Number(v.at)||0)>(Number(checks[id].at)||0)))checks[id]={done:!!v.done,who:typeof v.who==='string'?v.who:'',at:Number(v.at)||Date.now()}});
+ if(d&&d.l&&typeof d.l==='object')Object.entries(d.l).forEach(([id,l])=>{if(/^t[0-9]{2,3}$/.test(id)&&Array.isArray(l)&&l.length&&!(claims[id]&&claims[id].length))claims[id]=l});
+ store.set('doob-checks-local',checks);store.set('doob-claims-local',claims);
+ if(d&&typeof d.w==='string'&&!me&&person(d.w)){me=d.w;store.set('doob-who',me)}
+ history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
 /* ---------- início ---------- */
 const renderAll=()=>{renderHoje();renderEquipe();renderSB();renderRefs();renderHL()};
 const h=location.hash.slice(1);if(['hoje','equipe','roteiro','hl','refs'].includes(h))cur=h;
@@ -924,14 +933,24 @@ const flush=async()=>{if(flushing||!queue.length||!navigator.onLine)return;flush
   if(!r.ok&&r.status<500){queue.shift()}else if(!r.ok){break}else queue.shift();store.set('doob-queue',queue);setNet()}}
  catch(e){}finally{flushing=false;setNet()}};
 const saveCheck=(id,now)=>enqueue('checks',{id,done:now,who:me||'',at:Date.now()});
-const saveClaimRemote=id=>enqueue('claims',{id,who:claims[id]||[],at:Date.now()});
-const applyChecks=rows=>{const next={};rows.forEach(v=>{if(v&&typeof v.id==='string')next[v.id]={done:!!v.done,who:typeof v.who==='string'?v.who:'',at:Number(v.at)||0}});
- queue.filter(q=>q.table==='checks').forEach(q=>{next[q.body.id]={done:q.body.done,who:q.body.who,at:q.body.at}});checks=next;store.set('doob-checks-local',checks)};
-const applyClaims=rows=>{const next={};rows.forEach(v=>{if(v&&typeof v.id==='string'&&Array.isArray(v.who))next[v.id]=v.who.filter(x=>typeof x==='string'&&person(x))});
- queue.filter(q=>q.table==='claims').forEach(q=>{next[q.body.id]=q.body.who});claims=next;store.set('doob-claims-local',claims)};
+const saveClaimRemote=id=>{const at=Date.now();claimsAt[id]=at;store.set('doob-claims-at',claimsAt);enqueue('claims',{id,who:claims[id]||[],at})};
+const okId=id=>/^t[0-9]{2,3}$/.test(id);
+let claimsAt=store.get('doob-claims-at',{});
+const applyChecks=rows=>{const srv={};rows.forEach(v=>{if(v&&typeof v.id==='string')srv[v.id]={done:!!v.done,who:typeof v.who==='string'?v.who:'',at:Number(v.at)||0}});
+ const next={...srv},heal=[];
+ Object.entries(checks||{}).forEach(([id,v])=>{if(!v||!okId(id))return;const at=Number(v.at)||0,sv=srv[id];
+  if(!sv?(v.done||at>0):at>sv.at){next[id]={done:!!v.done,who:typeof v.who==='string'?v.who:'',at};if(!queue.some(q=>q.table==='checks'&&q.body.id===id))heal.push({id,done:!!v.done,who:person(v.who)?v.who:'',at:at||Date.now()})}});
+ queue.filter(q=>q.table==='checks').forEach(q=>{next[q.body.id]={done:q.body.done,who:q.body.who,at:q.body.at}});checks=next;store.set('doob-checks-local',checks);
+ heal.forEach(b=>enqueue('checks',b))};
+const applyClaims=rows=>{const srv={},srvAt={};rows.forEach(v=>{if(v&&typeof v.id==='string'&&Array.isArray(v.who)){srv[v.id]=v.who.filter(x=>typeof x==='string'&&person(x));srvAt[v.id]=Number(v.at)||0}});
+ const next={...srv},heal=[];
+ Object.entries(claims||{}).forEach(([id,l])=>{if(!Array.isArray(l)||!okId(id))return;const at=Number(claimsAt[id])||0;
+  if(!(id in srv)?l.length>0:at>srvAt[id]){next[id]=l.filter(x=>person(x));if(!queue.some(q=>q.table==='claims'&&q.body.id===id))heal.push({id,who:next[id],at:at||Date.now()})}});
+ queue.filter(q=>q.table==='claims').forEach(q=>{next[q.body.id]=q.body.who});claims=next;store.set('doob-claims-local',claims);
+ heal.forEach(b=>{claimsAt[b.id]=b.at;enqueue('claims',b)});store.set('doob-claims-at',claimsAt)};
 const applyOrder=val=>{if(!validOrd(val))return;SHARED=fillMissing(val.map(x=>({i:x.i,k:x.k})));store.set('doob-order-cache',SHARED);if(!pubT&&!pubBusy)order=SHARED.map(o=>({...o}))};
 const pull=async()=>{try{const g=p=>fetch(`${SB_URL}/rest/v1/${p}`,{headers:SBH}).then(r=>{if(!r.ok)throw 0;return r.json()});
- const [c,cl,st]=await Promise.all([g('checks?select=id,done,who,at'),g('claims?select=id,who'),g('app_state?select=key,value&key=eq.order')]);
+ const [c,cl,st]=await Promise.all([g('checks?select=id,done,who,at'),g('claims?select=id,who,at'),g('app_state?select=key,value&key=eq.order')]);
  applyChecks(c);applyClaims(cl);if(st[0])applyOrder(st[0].value);renderCur();if(cur==='roteiro')renderSB();return true}catch(e){return false}};
 const startLive=()=>{if(!window.supabase||!window.supabase.createClient)return;try{
  const cli=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
