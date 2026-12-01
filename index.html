@@ -401,6 +401,21 @@ body.otherday #v-day{display:block!important}
 #v-day .tr{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 #v-day .tr img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px}
 #v-day .tr p{margin:2px 0 0;color:var(--mid);font-size:13px;line-height:1.4}
+
+.days .bell{gap:6px;padding:7px 14px}
+.days .bell.on{border-color:color-mix(in srgb,#34c759 60%,var(--line));color:#34c759}
+.avd{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.avd[hidden]{display:none!important}
+@media(min-width:700px){.avd{place-items:center}}
+.avc{position:relative;width:min(460px,100%);max-height:85vh;overflow:auto;background:var(--card2,var(--card));color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px 20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.avc h3{margin:0 0 10px;font-size:19px}.avc h4{margin:0 0 4px;font-size:15px}
+.avc p,.avc li{color:var(--mid);font-size:14px;line-height:1.5}.avc p.ok{color:#34c759}.avc p.nt{color:var(--ink);font-weight:600}.avc .sm{font-size:12px;margin:0 0 8px}
+.avc ol{padding-left:20px;margin:6px 0}
+.avc hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.avc input,.avc textarea,.avc select{width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.avb{width:100%;padding:13px;border:0;border-radius:14px;background:var(--yel);color:var(--bg);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.avb:disabled{opacity:.6}
+.avx{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -929,7 +944,7 @@ const $=q=>document.querySelector(q);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===== Dias da CCXP ===== */
 const DOSE='Cada highlight gira em torno da grande atração, mas mostra a CCXP acontecendo. Divisão: cerca de <b>70% para a atração principal</b> e <b>30% para o dia</b> (fila, feira, cosplay, outros painéis). Os outros painéis entram como <b>flash de 1 a 3 segundos</b>: a entrada do convidado, a reação da plateia ou o telão. Nunca como bloco inteiro.';
-const DAYS=[
+let DAYS=[
  {id:'03',dw:'Qui',t:'Marvel Day',live:1},
  {id:'04',dw:'Sex',t:'Senhor dos Anéis',sub:'2 highlights',
   hero:['Fellowship Forever · 20h','Elijah Wood, Dominic Monaghan, Billy Boyd e John Rhys-Davies. É o último painel do dia e acontece no ano em que A Sociedade do Anel faz 25 anos nos cinemas.'],
@@ -990,10 +1005,10 @@ const DAYS=[
   ent:[['Highlight 2 · TV Globo','Mesma tarde.'],['Highlight 1 · Harry Potter','Prazo a confirmar com a Omelete.']],
   open:['H2: Globo, Emicida ou Duna?','Duna: horário e confirmação','Prazo do H1']}
 ];
-let curDay=(()=>{try{return localStorage.getItem('doob-day')||'03'}catch(e){return '03'}})();
+let curDay=(()=>{const q=new URLSearchParams(location.search).get('day');if(q&&/^0[3-6]$/.test(q))return q;try{return localStorage.getItem('doob-day')||'03'}catch(e){return '03'}})();
 const TN={samuel:'Samuel',vitor:'Vitor',yan:'Yan',adriano:'Adriano',wiclif:'Wiclif',ruan:'Ruan',rafael:'Rafael',paulino:'Paulino'};
 function renderDays(){
- $('#days').innerHTML=DAYS.map(d=>`<button data-day="${d.id}" aria-pressed="${d.id===curDay}"><b>${d.id}</b>${d.t}</button>`).join('');
+ $('#days').innerHTML=`<button class="bell${pushOn()?' on':''}" id="bellBtn" aria-label="Avisos no celular"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${pushOn()?'Avisos ligados':'Avisos'}</button>`+DAYS.map(d=>`<button data-day="${d.id}" aria-pressed="${d.id===curDay}"><b>${d.id}</b>${esc(d.t)}</button>`).join('');
  const d=DAYS.find(x=>x.id===curDay)||DAYS[0];
  $('#dayLbl').textContent=`CCXP26 · ${d.t} · ${d.dw} ${d.id}.12`;
  document.body.classList.toggle('otherday',!d.live);
@@ -1019,6 +1034,65 @@ function renderDays(){
  <ul class="mom open">${d.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
  <p class="hint">Fonte: informações da Omelete (01/12). Algumas ainda não foram divulgadas ao público.</p>`;
 }
+
+/* ===== Dias vindos do Supabase + avisos no celular ===== */
+const SB='https://skvnpwkxgycfrgztlvin.supabase.co',SKEY='sb_publishable_evhwjuT6VGWICCNfHu3sFg_0x-J9UmB';
+const VAPID='BHD_yShNKJA5BUCy5cHDl-NyRhNHOZGEyigcjOELUD-vrawQkCwuN_y-BKGuB_Iy8eNnyRX8YqkUAZyrtLmcP_g';
+const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function pushOn(){try{return LSg('doob-push',0)===1&&'Notification' in window&&Notification.permission==='granted'}catch(e){return false}}
+(()=>{const c=LSg('doob-days',null);if(Array.isArray(c)&&c.length&&c[0].id)DAYS=c})();
+async function pullDays(){try{const r=await fetch(SB+'/rest/v1/app_state?key=eq.days&select=value',{headers:{apikey:SKEY}});if(!r.ok)return;const j=await r.json();const v=j&&j[0]&&j[0].value;if(Array.isArray(v)&&v.length&&v[0].id&&JSON.stringify(v)!==JSON.stringify(DAYS)){DAYS=v;LSs('doob-days',v);renderDays()}}catch(e){}}
+setTimeout(pullDays,800);setInterval(pullDays,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullDays()});window.addEventListener('online',pullDays);
+
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+const dlg=document.createElement('div');dlg.className='avd';dlg.hidden=true;dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label','Avisos no celular');
+document.body.appendChild(dlg);
+function openAv(){renderAv();dlg.hidden=false}
+function closeAv(){dlg.hidden=true}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-avx]'))closeAv()});
+function renderAv(note){
+ const me=LSg('doob-who','');const on=pushOn();
+ let st;
+ if(on)st=`<p class="ok">Avisos ligados neste aparelho. Quando mudar horário, painel ou ordem do roteiro, chega notificação aqui.</p>`;
+ else if(isIOS&&!standalone())st=`<p>No iPhone, os avisos só funcionam com o app salvo na tela inicial (iOS 16.4 ou mais novo):</p><ol><li>No Safari, toque em <b>Compartilhar</b>.</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o app pelo ícone novo e toque em <b>Avisos</b> de novo.</li></ol>`;
+ else if(!canPush())st=`<p>Este navegador não aceita avisos. No Android, use o Chrome. No iPhone, salve na tela inicial.</p>`;
+ else if(Notification.permission==='denied')st=`<p>Os avisos estão bloqueados para este app. Libere nas configurações de notificação do celular e toque aqui de novo.</p>`;
+ else st=`<p>Recebe uma notificação quando mudar algum horário, painel ou a ordem do roteiro.</p><button class="avb" id="avOn">Ligar avisos</button>`;
+ const yan=me==='yan'?`<hr><h4>Mandar aviso pra equipe</h4><p class="sm">Só tu vê isso. Chega em todo mundo que ligou os avisos.</p>
+  <input id="avT" maxlength="80" placeholder="Título (ex.: Mudou horário)"><textarea id="avM" maxlength="240" rows="3" placeholder="Mensagem"></textarea>
+  <select id="avD"><option value="">Abrir no app: dia atual</option><option value="03">Dia 03</option><option value="04">Dia 04</option><option value="05">Dia 05</option><option value="06">Dia 06</option></select>
+  ${LSg('doob-pin','')?'':'<input id="avP" inputmode="numeric" maxlength="12" placeholder="Teu PIN">'}<button class="avb" id="avSend">Enviar aviso</button>`:'';
+ dlg.innerHTML=`<div class="avc"><button class="avx" data-avx aria-label="Fechar">✕</button><h3>Avisos no celular</h3>${st}${note?`<p class="nt">${esc(note)}</p>`:''}${yan}</div>`;
+}
+async function turnOn(){
+ try{
+  const p=await Notification.requestPermission();if(p!=='granted'){renderAv('Permissão negada.');return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const r=await fetch(SB+'/rest/v1/rpc/save_sub',{method:'POST',headers:{apikey:SKEY,'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),who:String(LSg('doob-who','')||'')})});
+  const ok=r.ok&&(await r.json())===true;
+  if(ok){LSs('doob-push',1);renderDays();renderAv()}else renderAv('Não consegui registrar agora. Tenta de novo com internet.');
+ }catch(e){renderAv('Não deu pra ligar os avisos: '+(e&&e.message||e))}
+}
+async function sendAv(){
+ const t=$('#avT').value.trim(),m=$('#avM').value.trim(),d=$('#avD').value;if(!t&&!m){renderAv('Escreve um título ou mensagem.');return}
+ const pin=LSg('doob-pin','')||($('#avP')&&$('#avP').value.trim());if(!pin){renderAv('Falta o PIN.');return}
+ const b=$('#avSend');b.disabled=true;b.textContent='Enviando…';
+ try{const r=await fetch(SB+'/functions/v1/notify',{method:'POST',headers:{apikey:SKEY,'Content-Type':'application/json'},body:JSON.stringify({pin,title:t||'Doobfilms',body:m,url:'./'+(d?'?day='+d:'')})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){LSs('doob-pin','');renderAv('PIN errado.');return}
+  if(!r.ok){renderAv('Falhou: '+(j.error||r.status));return}
+  if(!LSg('doob-pin',''))LSs('doob-pin',pin);
+  renderAv(`Enviado para ${j.sent||0} aparelho(s).`);
+ }catch(e){renderAv('Sem conexão. Tenta de novo.')}
+}
+document.addEventListener('click',e=>{if(e.target.closest('#bellBtn')){openAv();return}if(e.target.closest('#avOn')){turnOn();return}if(e.target.closest('#avSend')){sendAv()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)closeAv()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;curDay=b.dataset.day;try{localStorage.setItem('doob-day',curDay)}catch(_){}try{renderDays()}catch(e){console.error(e)}window.scrollTo({top:0,behavior:'smooth'})});
 try{renderDays()}catch(e){console.error(e)}
 })();
