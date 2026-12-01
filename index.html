@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Doobfilms">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Doobfilms · Roteiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de set, calmo e direto, como um app nativo da Apple
+   IDEA: a prancheta do dia de gravação, que cada pessoa da Doobfilms carrega no bolso
+   PICTURE: a pauta da pessoa como lista com anel de progresso; os quadros do storyboard e os vídeos de referência rodando
+   COLOUR and TYPE: cinza Apple, branco, vermelho Doob para o que importa, amarelo só para destaque; Inter
+   LAYOUT: escolher quem é, depois abas embaixo no celular (Hoje, Equipe, Roteiro, Refs) e no topo no computador */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fbfbfd,#2c2c2e);
+ --ink:light-dark(#1d1d1f,#f5f5f7);--mid:light-dark(#6e6e73,#98989d);--line:light-dark(#d2d2d7,#38383a);
+ --soft:light-dark(#ececef,#2c2c2e);--red:#e1141e;--redsoft:light-dark(#fdecec,#3a1416);--yel:#ffc21a;--yelsoft:light-dark(#fff6d6,#3a3115);
+ --sh:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(18px,4vw)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:baseline;gap:0;font-weight:900;letter-spacing:-.02em;font-size:19px;white-space:nowrap}
+.brand i{font-style:normal;font-weight:400}
+.brand b{color:var(--red)}
+.day{font-size:13px;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--soft);padding:3px;border-radius:12px}
+.tabs button{border:0;background:transparent;padding:0 14px;min-height:36px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;transition:background .25s var(--ease),color .25s}
+.tabs button[aria-current=page]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.me{display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;padding:4px;border-radius:99px;min-height:44px}
+.av{width:34px;height:34px;border-radius:50%;background-position:center 30%!important;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:#8e8e93;flex:none}
+.av.big{width:56px;height:56px;font-size:20px}
+.av.xl{width:64px;height:64px;font-size:22px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
+.hi{display:flex;align-items:center;gap:16px;margin-top:22px}
+.hi h1{margin:0}
+/* bottom bar (mobile) */
+.bbar{display:none}
+@media(max-width:760px){
+ .tabs{display:none}.day{display:none}
+ .bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mid);min-height:50px;cursor:pointer;transition:color .2s}
+ .bbar button[aria-current=page]{color:var(--red)}
+ .bbar svg{width:24px;height:24px}
+ main{padding-bottom:96px}
+ .me .nm{display:none}
+ .skin{margin-left:auto}
+}
+/* views */
+main{padding-top:6px}
+.view{display:none}
+.view.on{display:block;animation:in .45s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.025em;margin:22px 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.15;margin:34px 0 12px;font-weight:800}
+.lead{color:var(--mid);font-size:17px;margin:0 0 18px;max-width:62ch}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+.note{background:var(--yelsoft);border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 16px}
+.note b{display:block}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.red{background:var(--red);color:#fff}
+.pill.yel{background:var(--yel);color:#1d1d1f}
+/* hoje */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:20px;margin:8px 0 18px}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:var(--soft)}
+.ring .fgc{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .9s var(--ease)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.hero h3{margin:0;font-size:20px;letter-spacing:-.01em}
+.hero p{margin:2px 0 0;color:var(--mid);font-size:15px}
+.agenda{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px}
+.agenda>div{flex:none;scroll-snap-align:start;background:var(--card);border-radius:16px;padding:12px 14px;min-width:150px;box-shadow:var(--sh)}
+.agenda .t{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agenda .k{color:var(--red)}
+.agenda p{margin:2px 0 0;font-size:13px;color:var(--mid)}
+.group{margin:0 0 18px}
+.group h4{font-size:13px;font-weight:700;color:var(--mid);text-transform:none;margin:0 0 8px 4px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 16px;align-items:start;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s var(--ease),border-color .25s,transform .2s;margin-top:1px;padding:0}
+.chk svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
+.chk[aria-checked=true]{background:var(--red);border-color:var(--red)}
+.chk[aria-checked=true] svg{stroke-dashoffset:0}
+.chk:active{transform:scale(.88)}
+.task .tt{font-weight:600;font-size:16px;line-height:1.35}
+.task.done .tt{color:var(--mid);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mid) 60%,transparent)}
+.task .sub{font-size:14px;color:var(--mid);margin-top:2px}
+.task .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.task .meta button{border:0;cursor:pointer}
+.task .by{font-size:12px;color:var(--mid);margin-top:6px}
+.chipb{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);min-height:28px}
+.chipb.ref{background:var(--yelsoft)}
+/* equipe */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pcard{padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;border:0;text-align:left;width:100%;transition:transform .25s var(--ease),box-shadow .25s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .nm{font-weight:700}
+.pcard .rl{font-size:13px;color:var(--mid)}
+.mini{width:46px;height:46px}
+.mini span{font-size:12px}
+.mini circle{stroke-width:7}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .9s var(--ease)}
+.back{border:0;background:transparent;color:var(--red);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
+/* segmented */
+.seg{display:inline-flex;background:var(--soft);padding:3px;border-radius:12px;gap:2px;margin:0 0 16px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:0 14px;min-height:34px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;transition:background .25s var(--ease)}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* filtros refs */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:38px;font-weight:600;font-size:14px;cursor:pointer;transition:background .25s var(--ease),color .25s,border-color .25s}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.rc{border:0;padding:0;text-align:left;cursor:pointer;overflow:hidden;display:block;width:100%;transition:transform .3s var(--ease),box-shadow .3s;animation:in .4s var(--ease) both}
+.rc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 18px 40px rgba(0,0,0,.1)}
+.rc .m{position:relative;display:block;width:100%;height:0;padding-top:75%;background:#111;overflow:hidden}
+.rc video,.rc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rc .n{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.rc .pl{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.rc .pl svg{width:14px;height:14px;fill:#1d1d1f;margin-left:2px}
+.rc .b{display:block;padding:12px 14px 14px}
+.rc .w{font-size:12px;color:var(--mid);font-weight:600}
+.rc .t{font-weight:700;font-size:16px;line-height:1.25;margin:2px 0 6px}
+.rc .u{font-size:14px;color:var(--mid);margin:0;line-height:1.45}
+.rc .ac{margin-top:10px}
+.empty{color:var(--mid);padding:30px 0;text-align:center}
+/* storyboard */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.btn{border:0;background:var(--card);box-shadow:var(--sh);border-radius:12px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer;transition:transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn[aria-pressed=false]{color:var(--mid)}
+.hint{font-size:13px;color:var(--mid);margin:0 0 12px}
+.tline{display:flex;height:6px;border-radius:99px;overflow:hidden;margin:0 0 16px;gap:2px}
+.tline i{display:block;height:100%}
+.sb{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
+.shot{overflow:hidden;transition:transform .3s var(--ease),opacity .2s;animation:in .4s var(--ease) both}
+.shot[draggable=true]{cursor:grab}
+.shot.drag{opacity:.35}
+.shot.before{box-shadow:-5px 0 0 var(--yel),var(--sh)}
+.shot.after{box-shadow:5px 0 0 var(--yel),var(--sh)}
+.shot.copy{outline:2px dashed var(--yel);outline-offset:-2px}
+.shot .mw{position:relative;display:block;width:100%;height:0;padding-top:56.25%;background:#111;overflow:hidden}
+.shot .mw img,.shot .mw svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shot.copy .mw img,.shot.copy .mw svg{filter:grayscale(1) contrast(1.1)}
+.zoom{position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:zoom-in}
+.shot .flag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff;z-index:1}
+.shot .flag.cp{background:var(--yel);color:#1d1d1f}
+.shot .cnt{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;z-index:1}
+.shot .ovl{position:absolute;left:10px;right:10px;bottom:10px;pointer-events:none;font:900 clamp(12px,1.2vw,15px)/1.1 Inter,system-ui,sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.9);text-wrap:balance}
+.shot .ovl em{font-style:normal;color:var(--yel)}
+.shot .ovl small{display:inline-block;margin-top:4px;font:700 10px Inter,sans-serif;background:rgba(0,0,0,.55);color:#e5e5ea;padding:1px 7px;border-radius:99px;text-shadow:none}
+.sb.nolet .ovl{display:none}
+.sb.simple{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.shot .tcs{font-size:13px;font-weight:600;color:var(--mid);font-variant-numeric:tabular-nums}
+.sb.simple .shot .hd{padding:10px 14px 12px}
+.shot .hd{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}
+.shot .no{font-weight:900;font-size:22px;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.shot .hd h4{flex:1;margin:0;font-size:15px;line-height:1.25;font-weight:700}
+.shot .cpl{color:var(--mid);font-weight:500;font-size:13px}
+.shot .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 14px 14px}
+.shot .tc{flex:1 0 100%;font-size:13px;font-weight:600;color:var(--mid);font-variant-numeric:tabular-nums}
+.ib{border:0;background:var(--soft);min-width:38px;min-height:38px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;transition:transform .15s var(--ease),background .2s}
+.ib:active{transform:scale(.9)}
+.ib:disabled{opacity:.3;cursor:default}
+.ib.more{margin-left:auto;padding:0 12px}
+.det{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.det[hidden]{display:none}
+.det p{margin:0}
+.det .lab{font-size:12px;font-weight:700;color:var(--mid)}
+.det .tx{background:#1d1d1f;color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;font-size:13px}
+.det .tx b{color:var(--yel)}
+.det .tx small{display:block;color:#a1a1a6;font-weight:500;font-size:12px}
+.det .fx{background:var(--soft);border-radius:10px;padding:6px 10px;font-weight:600;font-size:13px}
+.det .fx.tr{background:var(--yelsoft)}
+.det .rr{display:flex;flex-wrap:wrap;gap:6px}
+.det .rr button{border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mid);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td b{color:var(--red)}
+td:first-child{font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 16px}
+.rules div{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh);font-size:14px}
+.rules b{display:block;margin-bottom:2px}
+/* highlight */
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:0 0 8px}
+.specs>div{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.specs .k{font-size:12px;font-weight:700;color:var(--mid)}
+.specs .v{font-weight:800;font-size:18px;letter-spacing:-.01em;line-height:1.2;margin-top:2px}
+.specs .v.r{color:var(--red)}
+.beats{display:grid;gap:14px}
+.beat{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;padding:14px;align-items:start;animation:in .45s var(--ease) both}
+.beat .ph{position:relative;display:block;width:100%;height:0;padding-top:177.78%;border-radius:12px;overflow:hidden;background:#111}
+.beat .ph img,.beat .ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.beat .ph .ovl{position:absolute;left:8px;right:8px;bottom:10px;font:900 12px/1.1 Inter,sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.9);text-wrap:balance}
+.beat .ph .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;pointer-events:none;z-index:1}
+.beat .ph .play svg{width:15px;height:15px;fill:#1d1d1f;margin-left:3px}
+.beat .ph .zoom{z-index:2;cursor:zoom-in}
+.beat .ph .exp{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px;display:grid;place-items:center;pointer-events:none;z-index:1}
+.beat .tm{font-size:13px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.beat h3{margin:2px 0 6px;font-size:19px;letter-spacing:-.01em;line-height:1.2}
+.beat p{margin:0 0 8px;font-size:15px}
+.beat .lab{font-size:12px;font-weight:700;color:var(--mid);margin-top:4px}
+.beat .tx{display:inline-block;background:#1d1d1f;color:#fff;border-radius:8px;padding:4px 9px;font-weight:800;font-size:13px;margin:2px 0 8px}
+.beat .tx b{color:var(--yel)}
+.beat .rr{display:flex;flex-wrap:wrap;gap:6px}
+.beat .rr button{border:0;cursor:pointer}
+@media(max-width:560px){.beat{grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:12px}.beat h3{font-size:17px}}
+.hlrefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.hr{border:0;padding:0;text-align:left;cursor:pointer;overflow:hidden;display:grid;grid-template-columns:96px minmax(0,1fr);transition:transform .3s var(--ease)}
+.hr:hover{transform:translateY(-2px)}
+.hr .m{position:relative;background:#111;min-height:128px}
+.hr .m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hr .b{padding:12px 14px}
+.hr .t{font-weight:700;font-size:15px;line-height:1.25}
+.hr .w{font-size:12px;color:var(--mid);font-weight:600}
+.hr .g{font-size:14px;margin:6px 0 0;line-height:1.45}
+
+/* temas */
+html[data-skin=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--mid:#98989d;--line:#38383a;--soft:#2c2c2e;--red:#e1141e;--redsoft:#3a1416;--yelsoft:#3a3115}
+html[data-skin=claro]{color-scheme:light;--bg:#f5f5f7;--card:#fff;--card2:#fbfbfd;--ink:#1d1d1f;--mid:#6e6e73;--line:#d2d2d7;--soft:#ececef;--red:#e1141e;--redsoft:#fdecec;--yelsoft:#fff6d6}
+html[data-skin=doob]{color-scheme:light;--bg:#ffc21a;--card:#fff8e1;--card2:#fffdf5;--ink:#141414;--mid:#5e4a00;--line:#e0a800;--soft:#ffe07a;--red:#141414;--redsoft:#ffe9a8;--yel:#141414;--yelsoft:#fff1bf}
+html[data-skin=thor]{color-scheme:dark;--bg:#07122b;--card:#0f1f45;--card2:#162a5a;--ink:#eaf2ff;--mid:#9db4dc;--line:#22396e;--soft:#18295a;--red:#4fb3ff;--redsoft:#123a66;--yelsoft:#1c2f55}
+html[data-skin=vermelho]{color-scheme:dark;--bg:#1f0306;--card:#36080d;--card2:#4a0c12;--ink:#fff3f3;--mid:#e7a9ad;--line:#5e1219;--soft:#4a0c12;--red:#ff3b3b;--redsoft:#5e1219;--yelsoft:#3f2a10}
+html[data-skin=verde]{color-scheme:dark;--bg:#03120a;--card:#0a2214;--card2:#0f2e1b;--ink:#eafff1;--mid:#8fc7a2;--line:#164a2b;--soft:#10331f;--red:#38d46a;--redsoft:#10331f;--yelsoft:#24300f}
+html[data-skin=doob] .tabs button[aria-current=page],html[data-skin=doob] .seg button[aria-pressed=true]{background:#141414;color:#ffc21a}
+html[data-skin=doob] .chk[aria-checked=true] svg{stroke:#ffc21a}
+html[data-skin=doob] .note{background:#141414;color:#ffc21a}
+html[data-skin=doob] .bbar button[aria-current=page]{color:#141414}
+.net{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mid);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.net::before{content:"";width:7px;height:7px;border-radius:50%;background:#8e8e93}
+.net[data-s=on]::before{background:#34c759}
+.net[data-s=off]::before{background:#ff9f0a}
+.net[data-s=sync]::before{background:#ffc21a}
+@media(max-width:760px){.net{font-size:11px;padding:3px 8px}}
+.skin{border:0;background:var(--soft);min-width:44px;min-height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex:none}
+.skin svg{width:20px;height:20px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.sw{border:2px solid transparent;border-radius:18px;padding:0;overflow:hidden;cursor:pointer;text-align:left;background:var(--card);transition:transform .2s var(--ease),border-color .2s}
+.sw:active{transform:scale(.96)}
+.sw[aria-pressed=true]{border-color:var(--red)}
+.sw .pv{height:86px;display:flex;align-items:flex-end;gap:6px;padding:10px}
+.sw .pv i{display:block;border-radius:8px}
+.sw .nm{display:block;padding:8px 12px 10px;font-weight:700;font-size:14px}
+.sw .nm small{display:block;font-weight:500;color:var(--mid);font-size:12px}
+/* stories (Instagram) */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;width:68px;padding:0}
+.sr{position:relative;width:68px;height:68px;display:block}
+.sr svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.sr .sbg{fill:none;stroke:var(--line);stroke-width:3}
+.sr .sfg{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .9s var(--ease)}
+.sr .av{position:absolute;inset:6px;width:auto;height:auto}
+.sn{font-size:12px;font-weight:600;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story:active{transform:scale(.94)}
+.hi>div{min-width:0}
+/* linhas de tarefa (WhatsApp / Lembretes) */
+.row{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;padding:12px 14px;align-items:start;border-top:1px solid var(--line);transition:opacity .3s}
+.row:first-child{border-top:0}
+.row.nt{grid-template-columns:auto minmax(0,1fr)}
+.row .th{width:56px;height:56px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--soft);cursor:pointer;flex:none}
+.row .th img{width:100%;height:100%;object-fit:cover;display:block}
+.row .th .tg{display:block;width:100%;height:100%;background:linear-gradient(135deg,#3a3a3c,#1d1d1f)}
+.row .th:disabled{cursor:default}
+.row .rt{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.row .ty{font-size:11px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.row .ty::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.row .fr{font-size:11px;font-weight:700;color:var(--mid)}
+.row .tt{font-weight:600;font-size:15px;line-height:1.35}
+.row.done .tt{color:var(--mid);text-decoration:line-through}
+.row .sub{font-size:13px;color:var(--mid);margin-top:2px;line-height:1.4}
+.row .tw{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+.av.sm{width:24px;height:24px;font-size:10px;margin-right:-2px;box-shadow:0 0 0 2px var(--card)}
+.claim{margin-left:auto;border:0;border-radius:99px;padding:0 14px;min-height:32px;font-weight:700;font-size:13px;background:var(--ink);color:var(--bg);cursor:pointer;transition:background .2s,transform .15s}
+.claim.on{background:var(--soft);color:var(--ink)}
+.claim:active{transform:scale(.95)}
+.own{margin-left:auto;font-size:12px;font-weight:700;color:var(--red)}
+.by{margin-left:6px;font-size:12px;color:var(--mid)}
+.chk{flex:none}
+.fdesc{font-size:15px;margin:12px 0 0}
+.fh{font-size:18px;margin:18px 0 2px;letter-spacing:-.01em}
+.fsub{font-size:13px;color:var(--mid);margin:0 0 12px}
+.sheet .list{box-shadow:none;border:1px solid var(--line)}
+.pp{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.pp .rl{color:var(--mid);font-size:14px}
+.pp .pc{font-weight:800;font-size:18px}
+.tys{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mid)}
+.tys i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet.open{display:flex;animation:fade .3s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:var(--card);width:min(920px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));animation:up .45s var(--ease)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:761px){.sheet{align-items:center}.panel{border-radius:22px}}
+.grab{width:40px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.phead h3{margin:0;flex:1;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.x{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;flex:none}
+.player{position:relative;display:block;width:100%;height:0;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden}
+.player .ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;display:none;pointer-events:none}
+.player.loading .ld{display:block}
+.player video,.player img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.player img.bw{filter:grayscale(1) contrast(1.1)}
+.parts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.parts button{border:0;background:var(--soft);border-radius:99px;padding:0 12px;min-height:32px;font-weight:600;font-size:13px;cursor:pointer}
+.parts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px;font-size:15px}
+.pinfo .lab{font-size:12px;font-weight:700;color:var(--mid)}
+.pinfo p{margin:2px 0 0}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;margin-top:14px}
+/* who */
+.who{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:none}
+.who.open{display:block;animation:fade .4s var(--ease)}
+.who .wrap{max-width:760px;padding-top:max(40px,8vh,env(safe-area-inset-top));padding-bottom:40px}
+.who h1{margin-top:18px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:20px}
+.person{border:0;text-align:left;padding:16px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s;animation:in .5s var(--ease) both}
+.person:hover{transform:translateY(-2px)}
+.person.sug{outline:2px solid var(--red)}
+.person .nm{font-weight:700}
+.person .rl{font-size:13px;color:var(--mid)}
+.status{font-size:13px;color:var(--mid);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;transition:opacity .3s,transform .3s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{color:var(--mid);font-size:13px;padding:40px 0 30px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand" aria-label="Doobfilms">DOOB<i>FILMS</i><b>.</b></div>
+  <span class="day">CCXP26 · Marvel Day · Qui 03.12</span>
+  <span class="net" id="net" data-s="sync" role="status">Conectando…</span>
+  <nav class="tabs" id="tabs" aria-label="Seções"></nav>
+  <button class="skin" id="skinBtn" aria-label="Tema do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg></button>
+  <button class="me" id="meBtn" aria-label="Trocar pessoa"><span class="av" id="meAv">?</span><span class="nm" id="meNm"></span></button>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-hoje" aria-labelledby="h-hoje"></section>
+  <section class="view" id="v-equipe" aria-labelledby="h-equipe"></section>
+  <section class="view" id="v-roteiro">
+    <h1>Roteiro</h1>
+    <p class="lead" id="rlead"></p>
+    <div class="seg" id="rseg"><button aria-pressed="true" data-r="sb">Storyboard</button><button aria-pressed="false" data-r="tx">Textos e números</button></div>
+    <div id="r-sb">
+      <div class="tools"><button class="btn" id="tgl" aria-pressed="true">Lettering na tela</button><button class="btn" id="cpo">Copiar ordem</button><button class="btn" id="rst">Restaurar ordem</button></div>
+      <p class="hint" id="saved" hidden></p>
+      <div class="tline" id="tline"></div>
+      <div class="sb" id="sb"></div>
+    </div>
+    <div id="r-tx" hidden>
+      <div class="rules" id="rules"></div>
+      <div class="card scroll"><table><thead><tr><th>Quadro</th><th>Onde é traqueado</th><th>Texto na tela</th><th>Número de base</th></tr></thead><tbody id="tx"></tbody></table></div>
+      <p class="hint" style="margin-top:12px">Números entre colchetes serão trocados pelos oficiais. Base de referência da CCXP25: 284 mil pessoas, 139 marcas, 428 artistas no Artists' Valley; Palco Thunder com cerca de 3 mil lugares.</p>
+    </div>
+  </section>
+  <section class="view" id="v-hl">
+    <h1>Highlight · Marvel Day</h1>
+    <p class="lead">Roteiro do highlight do dia, para o Wiclif. Curto, vertical e com gancho no primeiro segundo.</p>
+    <div class="specs" id="hlspec"></div>
+    <h2>Roteiro</h2>
+    <div class="beats" id="hlbeats"></div>
+    <h2>Referências para guiar</h2>
+    <p class="lead" style="margin-top:-4px">O que olhar em cada uma. Toque para assistir com som.</p>
+    <div class="hlrefs" id="hlrefs"></div>
+  </section>
+  <section class="view" id="v-refs">
+    <h1>Referências</h1>
+    <p class="lead">Toque num card para assistir com som. O filtro mostra só o tipo escolhido.</p>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="refs"></div>
+  </section>
+  <footer>Doobfilms · roteiro diário da CCXP26. Referências de terceiros para uso interno de pré-produção. Funciona offline depois do primeiro acesso.</footer>
+</main>
+
+<nav class="bbar" id="bbar" aria-label="Seções"></nav>
+
+<div class="who" id="who" role="dialog" aria-modal="true" aria-labelledby="whoT"><div class="wrap">
+  <div class="brand" style="font-size:24px">DOOB<i>FILMS</i><b>.</b></div>
+  <h1 id="whoT">Quem está usando?</h1>
+  <p class="lead">O app se ajusta à tua função no Marvel Day.</p>
+  <div class="people" id="people"></div>
+  <p class="status" id="whoSt"></p>
+</div></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="panel">
+  <div class="grab"></div>
+  <div class="phead"><h3 id="shT"></h3><button class="x" id="shX" aria-label="Fechar">✕</button></div>
+  <div id="shB"></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ---------- dados reaproveitados ---------- */
+const CAT={cam:'Movimento de câmera',vfx:'Assets / VFX',aft:'Aftermovie / highlight',wic:'Do Wiclif',yan:'Do Yan',pre:'Edição premium',ia:'Cenas com IA'};
+const R={
+r01:{c:'cam',w:'@duddcash',t:'F1 Weekend · XS Las Vegas',u:'https://www.instagram.com/p/DgP_MI7FcJV/',f:['1','2','3','4'],k:'Fogos e jatos de CO2 sobre a multidão, whip com motion blur entre takes, textura halftone no DJ.',p:'Grandeza do Thunder no ato 4. O whip com blur vira transição entre palcos.'},
+r02:{c:'cam',w:'@zedd',t:'Zedd in the Park · NYC',u:'https://www.instagram.com/p/DcMKLVmofGC/',f:['1','2','3','4'],k:'Aérea de drone do parque com a cidade atrás, mãos erguidas, primeiro plano de folhas, câmera tremendo antes do drop.',p:'O teu destaque: shake dando antecipação antes da entrada dos atores. A aérea guia também a abertura do ato 1.'},
+r03:{c:'cam',w:'@jonbrandoncruz',t:'Michael · L.A. Premiere',u:'https://www.instagram.com/p/DXhP0LFkRNF/',f:['1','2','3','4'],k:'Entrevistas no tapete com legenda, match cuts com coreografias do filme, letreiro 3D gigante no cenário, lower shutter.',p:'Falas dos atores com legenda e match cut com cenas do filme. O letreiro 3D no cenário inspira o fechamento.'},
+r04:{c:'cam',w:'@benjamingugick',t:'TAO Chicago',u:'https://www.instagram.com/p/DQb6_lOjkcU/',f:['1','2','3','4'],k:'Macro com foco raso, detalhes de letreiro e lustre, cor monocromática diferente em cada trecho.',p:'Inserts de credencial, action figures e estandes. Testar o look monocromático em verde.'},
+r05:{c:'vfx',w:'@jacksonsvisuals',t:'Lil Nas X · show',u:'https://www.instagram.com/p/CidU6iyMcV6/',f:['1','2','3','4'],k:'Silhueta em contraluz, efeito de abertura que todo mundo pergunta como fez, partículas e luz de palco.',p:'Base visual para os poderes (silhueta + energia) e para o portal.'},
+r06:{c:'vfx',w:'@jacksonsvisuals',t:'Black Adam · turnê',u:'https://www.instagram.com/p/Cj0GWmZI-wD/',f:['1','2','3','4'],k:'Turnê de filme de herói: ator no bastidor, punho erguido no palco, fala com legenda bold palavra por palavra.',p:'É exatamente o nosso caso. O "I love Brazil" entra com legenda bold, palavra por palavra.'},
+r07:{c:'aft',w:'@uscfb',t:'USC Football · hype',u:'https://www.instagram.com/p/De2oafoBNrN/',f:['1','2','3','4'],k:'Silhuetas em P&B saindo do túnel para o estádio, cartela de local, multidão, sound design forte.',p:'Atores na coxia em P&B antes de subir. Cartela tipo "THUNDER · 19H".'},
+r08:{c:'aft',w:'@f1lasvegas',t:'Las Vegas GP · teaser',u:'https://www.instagram.com/p/DgBrBZUgqPw/',f:['1','2','3','4'],k:'Widescreen de cinema, reflexo nos óculos, número vermelho gigante de contagem regressiva, miniatura criativa.',p:'Lettering de countdown e o "HOJE" da abertura. Tom de teaser de cinema.'},
+r09:{c:'aft',w:'@efdevcon',t:'Devcon 8 · dia 1 em 28 s',u:'https://www.instagram.com/p/DfSPpOUzsO1/',f:['1','2','3','4'],k:'Recap de um dia em 28 segundos: detalhes, gente escrevendo numa parede, palco aberto, música ao vivo.',p:'Ritmo de recap do dia. A parede de assinaturas conversa com o acrílico.'},
+r10:{c:'wic',w:'@wcfthdu',t:'Kings League · final no Allianz',u:'https://www.instagram.com/p/DT_NwhSDoMv/',f:['1','2','3','4'],k:'Torcedores andando empolgados para a câmera, arena com fumaça e luz, arquibancada, drone com sinalizador.',p:'Chegada da galera empolgada, numa escala de evento brasileiro.'},
+r11:{c:'wic',w:'@wcfthdu',t:'Leilão Instituto Neymar Jr · edição em tempo real',u:'https://www.instagram.com/p/DbrF3LzBxrF/',f:['1','2','3','4','5'],k:'Abertura em cenário 3D, logo com glow, whip de luz, chegada de convidados. Editado e exibido durante o próprio evento.',p:'Abertura em cenário construído. Prova de que dá pra entregar rápido.'},
+r12:{c:'yan',w:'@yan_fariasg',t:'Gaules · timeline + VFX/SFX',u:'https://www.instagram.com/p/C-sQRGQpk8S/',f:['0','1','2','3'],k:'Retrato P&B com lettering bold ("A GENTE CHEGOU"), contraluz estourado, timeline de SFX muito densa.',p:'Sound design camada por camada nos poderes. Lettering forte em cima do retrato.'},
+r13:{c:'yan',w:'@yan_fariasg',t:'Alok · Dubai',u:'https://www.instagram.com/p/DRhzu_lESDL/',f:['1','2','3','4'],k:'Painel 3D gigante no palco, artista de braços abertos, light leak, pirotecnia sobre a multidão.',p:'Escala do palco no ato 4. Referência para o portal saindo do telão.'},
+r14:{c:'yan',w:'@yan_fariasg',t:'SXSW · Austin',u:'https://www.instagram.com/p/DW_pja6kR53/',f:['1','2','3','4'],k:'Fala com tipografia cinética: palavras surgindo atrás e na frente da pessoa, legenda limpa.',p:'Depoimentos 3 e 4 dos fãs com palavras-chave em camadas.'},
+r15:{c:'pre',w:'@jackbotti',t:'Apple Music · Indio',u:'https://www.instagram.com/p/DevDEXbPPnj/',f:['1','2','3','4'],k:'Grande-angular com ângulo holandês, smear de lower shutter, apresentador falando pra câmera, mosaico 3x3.',p:'Mosaico 3x3 de cosplays. Lower shutter nas transições.'},
+r16:{c:'pre',w:'@jackbotti',t:'Doja Cat · Apple Music',u:'https://www.instagram.com/p/DPP1ZqfD82b/',f:['1','2','3','4'],k:'Retrato com luz dura no bastidor, flashes de fotógrafos, lettering manuscrito em neon. Entregue na manhã seguinte.',p:'Retrato rápido dos atores na coxia. O neon manuscrito é o estilo para animar a assinatura do acrílico.'},
+r17:{c:'pre',w:'@jackbotti',t:'The Last of Us · LA Premiere',u:'https://www.instagram.com/p/DHtpTRyORL_/',f:['1','2','3','4'],k:'Elenco andando para a câmera no tapete temático, entrevista grande-angular com legenda, pose no painel com primeiro plano desfocado.',p:'Take final dos atores com o Thunder atrás. Também foi entregue no dia seguinte.'},
+r18:{c:'pre',w:'@mediagrill_uae',t:'UNTOLD Dubai',u:'https://www.instagram.com/p/DfGv2rcBo0b/',f:['1','2','3'],k:'Caminhada de costas até o palco, efeito de linhas/displacement, momento em P&B em super slow.',p:'Entrada pelas costas. Super slow: Topaz para 60 fps com o take já em slow, sem optical flow (dá bug com luz no Premiere).'},
+r19:{c:'ia',w:'@stateofdigital_',t:'State of Digital 2026',u:'https://www.instagram.com/p/De5UsmGRqkv/',f:['1','2','3','4','5','6'],k:'Abertura com cenário e logo animados a partir de um frame, lente 12mm colada nas pessoas, macro de pulseira, credencial na cara da câmera.',p:'IA a partir do frame inicial ou final para construir cenário e poderes. As credenciais servem para o ato 2.'}
+};
+const ACTS=[
+ {n:'1 · O aviso',t:'0:00 – 0:24',key:0,what:'CCXP em shapes, a internet ansiosa, FPV no portal, banners.',refs:['r08','r11','r19']},
+ {n:'2 · A chegada',t:'0:24 – 0:56',key:0,what:'Filas, credenciais, estandes, ativação e a virada pro Thunder.',refs:['r10','r04','r15','r09']},
+ {n:'3 · O palco',t:'0:56 – 1:24',key:1,what:'Caixas e luzes tremendo, portal estilo Bifrost, "I love Brazil".',refs:['r07','r16','r02','r18','r06']},
+ {n:'4 · Os fãs',t:'1:24 – 2:06',key:1,what:'Depoimentos em slow, Artists\' Valley, autógrafos, números do Palco Omelete, fãs emocionados, despedida.',refs:['r13','r17','r03','r14','r01']},
+ {n:'5 · Os poderes',t:'2:06 – 2:24',key:1,what:'Poderes em cadeia e o Doom no trono.',refs:['r05','r12']}
+];
+const LANG=[
+ {b:'Lower shutter',d:'Smear de movimento nas viradas e nos takes de multidão.',r:['r03','r15']},
+ {b:'Cortes ritmados com impacto',d:'Corte no beat, SFX em cada corte, uma "dopamina" a cada 2 ou 3 segundos.',r:['r12','r15','r07']},
+ {b:'Super slow',d:'Topaz: take já em slow, sobe para 60 fps e triplica. Sem optical flow no Premiere, que buga com luz.',r:['r18']},
+ {b:'Entrega rápida',d:'Os três entregaram no evento ou na manhã seguinte: é o nosso prazo.',r:['r11','r16','r17']},
+ {b:'Cenas com IA',d:'Mandar o frame inicial ou final e gerar a animação no estilo. Uso pontual.',r:['r19']},
+ {b:'Shake na virada (After Effects)',d:'Referência ainda não enviada.',r:[],m:1},
+ {b:'Trilhas',d:'Referências ainda não enviadas.',r:[],m:1}
+];
+const G='#38d46a',RD='#e1141e',Y='#ffc21a';
+const fig=(x,y,s=1,c='#9a9a97')=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-14" r="4" fill="${c}"/><rect x="-5" y="-9" width="10" height="16" rx="4" fill="${c}"/></g>`;
+const crowd=(y,n=40,c='#4a4a4a')=>Array.from({length:n},(_,i)=>`<circle cx="${(i*37)%160+((i*7)%5)}" cy="${y+((i*13)%9)}" r="${2+(i%3)*.6}" fill="${c}"/>`).join('');
+const glow=`<defs><filter id="gl"><feGaussianBlur stdDeviation="2.2"/></filter><radialGradient id="rg"><stop offset="0" stop-color="${G}" stop-opacity=".9"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></radialGradient></defs>`;
+const S={
+todo:()=>`<rect width="160" height="90" fill="#1b1b1b"/><rect x="8" y="8" width="144" height="74" fill="none" stroke="#e1141e" stroke-dasharray="4 3"/>${[0,1,2].map(i=>`<rect x="${14+i*46}" y="20" width="40" height="40" fill="#2a2a2a"/>`).join('')}<text x="80" y="74" font-size="8" text-anchor="middle" fill="#bdbdbd" font-weight="800">MOSAICO A GERAR</text>`,
+aerial:()=>`${glow}<rect width="160" height="90" fill="#202020"/>${Array.from({length:24},(_,i)=>`<rect x="${10+(i%8)*18}" y="${14+Math.floor(i/8)*20}" width="14" height="12" fill="#3a3a3a"/>`).join('')}${crowd(70,50,'#5a5a5a')}<path d="M0 8 L160 8" stroke="#555" stroke-width="2"/><text x="6" y="86" font-size="7" fill="${Y}" font-weight="800">DRONE</text>`,
+portal:()=>`${glow}<rect width="160" height="90" fill="#181818"/><ellipse cx="80" cy="44" rx="34" ry="26" fill="url(#rg)"/><ellipse cx="80" cy="44" rx="26" ry="20" fill="none" stroke="${G}" stroke-width="3" filter="url(#gl)"/><ellipse cx="80" cy="44" rx="26" ry="20" fill="none" stroke="#c9ffd8" stroke-width="1"/>${Array.from({length:7},(_,i)=>`<rect x="${i*24}" y="${70-(i%3)*6}" width="20" height="${20+(i%3)*6}" fill="#2e2e2e"/>`).join('')}<path d="M30 60 l10 -4 l10 4 l-10 3z" fill="#ddd"/><path d="M50 58 Q66 50 72 46" stroke="${Y}" stroke-width="1" stroke-dasharray="2 2" fill="none"/>`,
+crack:()=>`${glow}<rect width="160" height="90" fill="#1d1d1d"/><path d="M0 55 L160 50 L160 90 L0 90z" fill="#2c2c2c"/><path d="M80 62 l-12 8 l-6 12 M80 62 l14 6 l8 14 M80 62 l-2 -10 M80 62 l22 -2 l18 6" stroke="${G}" stroke-width="3" fill="none" filter="url(#gl)"/><path d="M80 62 l-12 8 l-6 12 M80 62 l14 6 l8 14 M80 62 l-2 -10 M80 62 l22 -2 l18 6" stroke="#d7ffe2" stroke-width="1" fill="none"/>${[22,62,102].map(x=>`<rect x="${x}" y="4" width="36" height="34" fill="${RD}"/><text x="${x+18}" y="27" font-size="12" text-anchor="middle" fill="#fff" font-weight="900">HOJE</text>`).join('')}`,
+queue:()=>`<rect width="160" height="90" fill="#262626"/>${Array.from({length:6},(_,i)=>`<path d="M0 ${30+i*8} L160 ${30+i*8}" stroke="#3a3a3a" stroke-width="1"/>`).join('')}${Array.from({length:10},(_,i)=>fig(20+i*14,70-i*2,1.2-i*.06)).join('')}<path d="M10 80 L150 60" stroke="${Y}" stroke-width="1" stroke-dasharray="3 3"/><text x="6" y="12" font-size="7" fill="${Y}" font-weight="800">HYPERLAPSE</text>`,
+cred:()=>`${glow}<rect width="160" height="90" fill="#232323"/><circle cx="80" cy="45" r="40" fill="url(#rg)" opacity=".5"/><path d="M62 0 L74 30 M98 0 L86 30" stroke="${RD}" stroke-width="4"/><rect x="58" y="28" width="44" height="54" rx="4" fill="#f2f2f2"/><rect x="58" y="28" width="44" height="14" rx="4" fill="${RD}"/><text x="80" y="38" font-size="7" text-anchor="middle" fill="#fff" font-weight="900">CCXP26</text><rect x="64" y="48" width="32" height="4" fill="#bbb"/><rect x="64" y="56" width="22" height="4" fill="#bbb"/><path d="M40 90 Q50 66 60 70" stroke="#c9a27e" stroke-width="10" fill="none"/>`,
+mosaic:()=>`<rect width="160" height="90" fill="#151515"/>${Array.from({length:9},(_,i)=>{const x=(i%3)*53+1,y=Math.floor(i/3)*30+1;const c=[RD,'#3b5fbf',G,'#8a6400','#9a9a97',RD,'#3b5fbf',G,Y][i];return `<rect x="${x}" y="${y}" width="51" height="28" fill="#262626"/>${fig(x+25,y+24,1,c)}`}).join('')}`,
+tilt:()=>`<rect width="160" height="90" fill="#202020"/><rect x="0" y="0" width="76" height="90" fill="#2b2b2b"/><path d="M0 40 L76 40" stroke="#555"/>${fig(20,60)}${fig(40,62)}<path d="M38 14 L38 76" stroke="${Y}" stroke-width="2" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="${Y}"/></marker></defs><rect x="84" y="10" width="72" height="44" fill="#333"/><rect x="96" y="16" width="48" height="26" fill="#1e1e1e" stroke="${G}"/>${crowd(66,24,'#555').replace(/cx="(\d+)/g,(m,x)=>`cx="${84+(+x)%72}`)}<path d="M80 0 L80 90" stroke="#111" stroke-width="3"/>`,
+count:()=>`${glow}<rect width="160" height="90" fill="#181818"/><rect x="6" y="10" width="70" height="48" fill="#262626" stroke="${G}" stroke-width="1.5"/><text x="41" y="48" font-size="38" text-anchor="middle" fill="${G}" font-weight="900" filter="url(#gl)">3</text><text x="41" y="48" font-size="38" text-anchor="middle" fill="#d7ffe2" font-weight="900">3</text>${crowd(72,20,'#555').replace(/cx="(\d+)/g,(m,x)=>`cx="${(+x)%76}`)}<path d="M80 0 L80 90" stroke="${Y}" stroke-width="2"/><rect x="84" y="0" width="76" height="90" fill="#0f0f0f"/><path d="M84 0 L100 90 M156 0 L140 90" stroke="#222" stroke-width="6"/>${fig(110,70,1.6,'#3a3a3a')}${fig(132,72,1.6,'#3a3a3a')}<text x="122" y="14" font-size="7" text-anchor="middle" fill="#888" font-weight="800">COXIA</text>`,
+enter:()=>`${glow}<rect width="160" height="90" fill="#161616"/><path d="M60 0 L100 0 L120 64 L40 64z" fill="${G}" opacity=".18"/><ellipse cx="80" cy="24" rx="22" ry="12" fill="none" stroke="${G}" stroke-width="3" filter="url(#gl)"/><ellipse cx="80" cy="24" rx="22" ry="12" fill="none" stroke="#d7ffe2"/><rect x="0" y="62" width="160" height="6" fill="#333"/>${fig(70,60,1.5,'#cfcfcf')}${fig(90,60,1.5,'#cfcfcf')}${crowd(78,40,'#444')}`,
+speech:()=>`<rect width="160" height="90" fill="#1c1c1c"/>${fig(80,62,3,'#b5b5b2')}<path d="M88 40 L96 32" stroke="#777" stroke-width="3"/><circle cx="97" cy="31" r="3" fill="#444"/><rect x="30" y="68" width="100" height="14" fill="#000" opacity=".5"/><text x="80" y="78" font-size="9" text-anchor="middle" fill="#fff" font-weight="900">I LOVE BRAZIL!</text>`,
+final:()=>`<rect width="160" height="90" fill="#1a1a1a"/>${[20,50,80,110,140].map((x,i)=>`<path d="M${x} 0 L${x-14+i*4} 60 L${x+14+i*4} 60z" fill="${i%2?Y:'#fff'}" opacity=".08"/>`).join('')}${crowd(46,60,'#4f4f4f')}${crowd(54,60,'#555')}${fig(60,84,2.1,'#d8d8d5')}${fig(80,84,2.1,'#d8d8d5')}${fig(100,84,2.1,'#d8d8d5')}`,
+typo:()=>`<rect width="160" height="90" fill="#232323"/><text x="80" y="54" font-size="30" text-anchor="middle" fill="${G}" font-weight="900" opacity=".9">ESPEREI</text>${fig(80,84,2.6,'#bdbdba')}<text x="80" y="86" font-size="7" text-anchor="middle" fill="#fff" font-weight="600">"o ano inteiro por isso"</text>`,
+sign:()=>`${glow}<rect width="160" height="90" fill="#1b1b1b"/>${fig(80,86,2.6,'#555')}<rect x="20" y="10" width="120" height="70" fill="#9fd3ff" opacity=".08" stroke="#cfe9ff" stroke-opacity=".4"/><path d="M42 50 C52 30 60 62 70 42 S88 30 92 48 S110 58 118 36" stroke="${G}" stroke-width="3" fill="none" filter="url(#gl)"/><path d="M42 50 C52 30 60 62 70 42 S88 30 92 48 S110 58 118 36" stroke="#e8fff0" stroke-width="1.2" fill="none"/><path d="M118 36 l10 -12" stroke="#ddd" stroke-width="3"/>`,
+powers:()=>`${glow}<rect width="160" height="90" fill="#141414"/>${fig(22,72,1.6,'#888')}<path d="M26 48 L60 40" stroke="${RD}" stroke-width="3" filter="url(#gl)"/>${fig(62,72,1.6,'#888')}<circle cx="72" cy="58" r="8" fill="none" stroke="#3b5fbf" stroke-width="3"/>${fig(102,72,1.6,'#888')}<path d="M102 46 l-4 -10 l6 2 l-4 -12" stroke="#cfe3ff" stroke-width="2" fill="none" filter="url(#gl)"/>${fig(140,72,1.6,'#888')}<circle cx="140" cy="56" r="9" fill="url(#rg)"/><path d="M8 84 L152 84" stroke="${Y}" stroke-dasharray="3 3"/>`,
+title:()=>`${glow}<rect width="160" height="90" fill="#0f0f0f"/><text x="80" y="44" font-size="17" text-anchor="middle" fill="#fff" font-weight="900" letter-spacing="1">MARVEL DAY</text><text x="80" y="58" font-size="8" text-anchor="middle" fill="${G}" font-weight="800" filter="url(#gl)">CCXP26</text><text x="80" y="58" font-size="8" text-anchor="middle" fill="#d7ffe2" font-weight="800">CCXP26</text><path d="M44 64 L116 64" stroke="${RD}" stroke-width="2"/>`
+};
+const SHOTS=[
+ {t:'0:00',a:1,sc:'aerial',h:'Aérea + nome CCXP em shapes',d:'Drone sobre o São Paulo Expo antes de abrir. Formas geométricas planas (sem 3D) surgem no telhado e se encaixam formando CCXP.',au:'Mix de vídeos da internet: "Marvel Day!", "tô ansioso".',fx:'Shapes animados traqueados no telhado',r:['r02','r19'],p:['p01','p01b'],tx:'SÃO PAULO · 03.12.2026',tw:'Telhado do pavilhão',up:1},
+ {t:'0:06',a:1,sc:'todo',h:'A internet está ansiosa',d:'Recap de gravações de tela: YouTube, TikTok e stories de gente falando que está ansiosa pelo Marvel Day, em mosaico e cortes rápidos.',au:'Falas sobrepostas dos vídeos, crescendo.',fx:'Parede de telas em perspectiva, textura retrô',r:['r15','r09'],p:['p02n'],tx:'[XX] MILHÕES DE VIEWS esperando o Marvel Day',tw:'Sobre a grade de telas'},
+ {t:'0:14',a:1,sc:'portal',h:'FPV atravessa o portal',d:'O FPV voa até a entrada e atravessa um portal verde, saindo no meio dos estandes e da multidão.',au:'Whoosh + subida da trilha.',tr:'FPV entra no portal',fx:'Portal (preset)',r:['r11','r19'],p:['p02']},
+ {t:'0:19',a:1,sc:'crack',h:'O chão racha: banners',d:'Rachaduras verdes no chão e três banners caindo: no centro o logo CCXP, numa lateral "Marvel Day" com os heróis, na outra o selo "For the first time" com o Doom.',au:'Impacto grave, silêncio de 1 frame.',fx:'Rachaduras com IA + arte dos banners',r:['r08','r19'],p:['p03b'],tx:'PELA PRIMEIRA VEZ, UM DIA INTEIRO DE UMA SÓ MARCA',tw:'No chão, entre as rachaduras (pode sair: o selo do banner já diz isso)',ref:'Fato confirmado: 1º dia inteiro dedicado a uma marca'},
+ {t:'0:24',a:2,sc:'queue',h:'Hyperlapses do pavilhão',d:'Corredores lotados, fachadas de estandes e palcos passando em hyperlapse; filas entrando com cosplays no meio da galera.',au:'1º depoimento: "esperei o ano inteiro".',fx:'Aura verde passando',r:['r10','r09'],p:['p04n','p04'],tx:'[XXX] MIL FÃS EM 4 DIAS',tw:'No chão da entrada',ref:'CCXP25: 284 mil'},
+ {t:'0:30',a:2,sc:'cred',h:'Fãs com as credenciais',d:'Sequência de fãs em cosplay mostrando a credencial colada na lente, em grande-angular.',au:'2º depoimento + risadas.',fx:'Look verde nas bordas',r:['r19','r04'],p:['p05'],tx:'[XX] MIL CREDENCIAIS SÓ NO MARVEL DAY',tw:'Na credencial do último fã',ref:'Número da organização'},
+ {t:'0:36',a:2,sc:'todo',h:'Estandes',d:'Passeio pelos estandes temáticos: cenários gigantes, vitrines de colecionáveis, fã encantada com uma estátua na mão.',au:'Som ambiente + trilha.',fx:'Glow verde nas vitrines',r:['r04','r15'],p:['p07n'],tx:'[XXX] MARCAS PARCEIRAS',tw:'Na fachada do estande',ref:'CCXP25: 139 marcas'},
+ {t:'0:44',a:2,sc:'todo',h:'Ativação',d:'A ativação: fila no portal verde, fã de braços abertos dentro da experiência, saída com a foto instantânea na mão.',au:'Reação dos fãs dentro da ativação.',fx:'Portal verde da ativação',r:['r19','r10'],p:['p08n'],tx:'[XX] MIL PESSOAS NA ATIVAÇÃO',tw:'Na entrada da ativação',ref:'CCXP25: +70% com mais interesse pela marca após uma experiência'},
+ {t:'0:51',a:2,sc:'tilt',h:'Do último fã ao Thunder',d:'No último fã, a câmera sobe até o teto preto e o corte abre no Thunder lotado, com o palco rachando em luzes verdes.',au:'Riser + respiração do público.',tr:'Câmera sobe pro teto preto → Thunder',fx:'Palco rachando em verde',r:['r01','r19'],p:['p06']},
+ {t:'0:56',a:3,sc:'count',h:'O palco treme',d:'Caixas de som e torres de luz tremendo com o grave, teto de metal, contagem no telão, fãs ansiosos. Rachaduras verdes nas caixas e no palco; a energia passa pelo público.',au:'Grave crescendo + contagem do público.',tr:'Corte no zero do countdown',fx:'Shake de antecipação + rachaduras neon',r:['r02','r01'],p:['p07'],tx:'PALCO THUNDER · [3.000] LUGARES',tw:'No telão, antes do countdown',ref:'Cerca de 3 mil lugares'},
+ {t:'1:06',a:3,sc:'enter',h:'Portal estilo Bifrost',d:'O telão brilha, abre um portal de luz estilo Bifrost e os atores saem dele caminhando para o palco.',au:'Apresentadora: "Com vocês..." + grito do público.',tr:'Flash do telão',fx:'Portal estilo Thor',r:['r13','r18','r05'],p:['p08'],tx:'[NOME DO ATOR] · [PERSONAGEM]',tw:'Ao lado de cada ator ao sair do portal'},
+ {t:'1:14',a:3,sc:'speech',h:'I love Brazil!',d:'Ator acena e fala para a plateia, com legenda bold palavra por palavra.',au:'Áudio da live / feed.',fx:'Legenda animada',r:['r06','r03'],p:['p09']},
+ {t:'1:19',a:3,sc:'final',h:'B-roll do público no Thunder',d:'Plateia lotada, braços erguidos, luzes verdes varrendo o Thunder.',au:'Trilha cheia.',fx:'Glow verde nas luzes',r:['r17','r13','r01'],p:['p10a','p10b'],tx:'LOTADO EM [XX] MINUTOS',tw:'Na plateia, flutuando sobre as mãos'},
+ {t:'1:24',a:4,sc:'typo',h:'Depoimentos em slow',d:'Fãs emocionados em câmera lenta: lágrimas, abraços, mão na boca. Os depoimentos carregam a narrativa; palavra-chave em neon atrás deles.',au:'"Esperei o ano inteiro", "foi muito emocionante".',fx:'Super slow + tipografia em camadas',r:['r14','r18'],p:['p11'],up:1},
+ {t:'1:32',a:4,sc:'todo',h:"Artists' Valley",d:'Quadrinistas desenhando heróis ao vivo, filas nas mesas, fã recebendo um desenho autografado.',au:'Lápis no papel, amplificado + 3º depoimento.',fx:'Traço do desenho brilhando em verde',r:['r09','r16'],p:['p15a'],tx:"[XXX] ARTISTAS NO ARTISTS' VALLEY",tw:'Sobre a mesa do quadrinista',ref:"CCXP25: 428 artistas aprovados"},
+ {t:'1:40',a:4,sc:'sign',h:'Autógrafos e acrílico na lente',d:'Sessão de autógrafos no Palco Omelete: fãs filmando, ator assinando, e a assinatura no acrílico virando traço em neon verde. Plano B (Samuel e Vitinho).',au:'Caneta riscando, amplificada.',tr:'Traço vira lettering',fx:'Neon manuscrito',r:['r16','r09'],p:['p12']},
+ {t:'1:46',a:4,sc:'todo',h:'Palco Omelete: os números',d:'A live do Palco Omelete no Omelete.tv: chat subindo, corações, contador de quem está assistindo. Momento dos números digitais.',au:'Som da live + trilha.',fx:'Contadores subindo (count-up) traqueados na tela da live',r:['r14','r17'],p:['p17'],tx:'[XX] MIL AO VIVO · [XX] MILHÕES DE VIEWS NO YOUTUBE · [XX] MILHÕES DE IMPRESSÕES',tw:'Em cima do contador "assistindo" e do chat da live',ref:'Dados da Omelete'},
+ {t:'1:58',a:4,sc:'speech',h:'Despedida no Palco Omelete',d:'Inserts dos atores no Palco Omelete com uma fala de encerramento; b-rolls do dia correm por cima da fala.',au:'Fala de despedida dos atores.',r:['r17','r06'],p:['p13']},
+ {t:'2:06',a:5,sc:'powers',h:'Match cuts de poderes',d:'Sequência final em match cut: Ciclope, Capitão, Thor e Doutor Destino, cada poder emendando no gesto do próximo, até cortar seco para o Doom.',au:'Trilha no ápice, SFX em camadas, sem fala.',tr:'Match cut no gesto do poder',fx:'Poderes (preset + IA)',r:['r05','r12'],p:['p14']},
+ {t:'2:16',a:5,sc:'title',h:'Doom toma o trono',d:'O 3D do Doom caminha até o trono e se senta, com "CCXP Marvel Day" brilhando em poder verde. A versão "I am Doom" fica para o highlight.',au:'Passos + impacto final.',fx:'3D próprio (pronto antes)',r:['r11','r03'],p:['p15'],tx:'1 DIA. [XXX] MIL FÃS. UM SÓ UNIVERSO.',tw:'Antes do letreiro, no salão do trono'},
+ {t:'1:52',a:4,sc:'todo',h:'Fãs emocionados no palco',d:'Logo depois dos números da live: criança no ombro do pai apontando pro palco, fã com lágrima e a mão na boca, amigas rindo e chorando com bastão verde erguido. Em super slow: a emoção que os números não mostram.',au:'Trilha baixa, respiração, um "eu não acredito" isolado.',fx:'Super slow (Topaz 60 fps)',r:['r18','r17'],p:['p18f'],nw:1}
+];
+const DEMO={"Aérea + nome CCXP em shapes": "SÃO PAULO · 03.12.2026", "A internet está ansiosa": "12 MILHÕES de views esperando o Marvel Day", "O chão racha: banners": "PELA PRIMEIRA VEZ, UM DIA INTEIRO DE UMA SÓ MARCA", "Hyperlapses do pavilhão": "290 MIL FÃS EM 4 DIAS", "Fãs com as credenciais": "72 MIL CREDENCIAIS SÓ NO MARVEL DAY", "Estandes": "145 MARCAS PARCEIRAS", "Ativação": "18 MIL PESSOAS NA ATIVAÇÃO", "O palco treme": "PALCO THUNDER · 3.000 LUGARES", "Portal estilo Bifrost": "NOME DO ATOR · PERSONAGEM", "B-roll do público no Thunder": "LOTADO EM 12 MINUTOS", "Artists' Valley": "430 ARTISTAS NO ARTISTS' VALLEY", "Palco Omelete: os números": "128 MIL AO VIVO · 9 MILHÕES DE VIEWS", "Doom toma o trono": "1 DIA. 290 MIL FÃS. UM SÓ UNIVERSO."};
+const PARTS={"r01": ["01", "02", "03", "04", "05"], "r02": ["01"], "r03": ["01"], "r04": ["01", "02", "03", "04"], "r05": ["01"], "r06": ["01"], "r07": ["01"], "r08": ["01"], "r09": ["01"], "r10": ["01"], "r11": ["01"], "r12": ["01"], "r13": ["01", "02", "03", "04", "05"], "r14": ["01", "02", "03", "04", "05", "06"], "r15": ["01"], "r16": ["01"], "r17": ["01"], "r18": ["01"], "r19": ["01"]};
+/* ---------- equipe ---------- */
+const TEAM=[
+ {k:'samuel',n:'Samuel Rose',r:'CEO da Doobfilms · Palco Thunder e atores',roles:['lider','filmmaker'],c:'#1d1d1f'},
+ {k:'vitor',n:'Vitor Zorzetti',r:'Líder de equipe · Palco Omelete',roles:['lider','filmmaker'],c:'#6e6e73'},
+ {k:'yan',n:'Yan',r:'Líder da ilha de edição · filme principal',roles:['lider','editor','filmmaker'],c:'#e1141e'},
+ {k:'adriano',n:'Adriano',r:'Editor · lettering e hyperlapse 360',roles:['editor','filmmaker'],c:'#b0121a'},
+ {k:'wiclif',n:'Wiclif',r:'Editor do highlight · hyperlapses',roles:['editor','filmmaker'],c:'#d9a400'},
+ {k:'ruan',n:'Ruan',r:'VFX · banners 3D, rachaduras e poderes',roles:['vfx'],c:'#3a3a3c'},
+ {k:'rafael',n:'Rafael',r:'Filmmaker · depoimentos e cosplayers',roles:['filmmaker'],c:'#8e8e93'},
+ {k:'paulino',n:'Paulino',r:'Filmmaker · drone e gimbal da feira',roles:['filmmaker'],c:'#48484a'}
+];
+const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const PH=['yan','samuel','vitor','adriano','wiclif','rafael','paulino','ruan'];
+const avStyle=t=>PH.includes(t.k)?`background:${t.c} url(img/av_${t.k}.jpg?v=2) center/cover`:`background:${t.c}`;
+const avTxt=t=>PH.includes(t.k)?'':ini(t.n);
+const TY={cap:'Captação',vfx:'VFX',let:'Lettering',ed:'Edição'};
+const TYC={cap:'#e1141e',vfx:'#38d46a',let:'#ffc21a',ed:'#6e6e73'};
+/* tarefa: [id, quadro (título no roteiro ou ''), tipo, título, como fazer, dono, quem pode ajudar] */
+const TASKS=[
+ ['t01','Aérea + nome CCXP em shapes','cap','Aérea do São Paulo Expo antes de abrir','Drone alto, travelling lento em direção ao telhado. Segure 10 s parado no fim: é a base dos shapes.','paulino',[]],
+ ['t02','Aérea + nome CCXP em shapes','vfx','Nome CCXP montado em shapes no telhado','Formas planas (sem 3D) surgindo e encaixando, traqueadas no telhado.','ruan',['adriano','yan']],
+ ['t03','Aérea + nome CCXP em shapes','let','"SÃO PAULO · 03.12.2026"','Texto traqueado no telhado.','adriano',[]],
+ ['t04','A internet está ansiosa','ed','Juntar vídeos da internet sobre o Marvel Day','Só com permissão dos autores. Gravações de tela de YouTube, TikTok e stories.','adriano',['yan']],
+ ['t05','A internet está ansiosa','let','"[XX] milhões de views esperando o Marvel Day"','Sobre a parede de telas.','adriano',[]],
+ ['t06','FPV atravessa o portal','cap','FPV até a entrada: take A e take B','Take A voando até a porta; take B saindo em alta dentro do pavilhão. Mesma altura e velocidade nos dois.','paulino',[]],
+ ['t07','FPV atravessa o portal','vfx','Portal verde no corte do FPV','Preset do portal cobrindo a emenda dos dois takes.','ruan',['yan']],
+ ['t08','O chão racha: banners','cap','Plate do chão e do teto do pavilhão vazio','Gimbal travado 5 s, antes de abrir os portões.','paulino',[]],
+ ['t09','O chão racha: banners','vfx','Banners descendo em 3D (CCXP + Marvel Day)','Usar as artes dos banners. Queda com tecido e poeira.','ruan',['yan']],
+ ['t10','O chão racha: banners','vfx','Rachaduras verdes no chão','IA a partir do plate do chão; glow verde neon.','ruan',['adriano','yan']],
+ ['t11','Hyperlapses do pavilhão','cap','Hyperlapses: filas, portões, corredores','Gimbal em modo hyperlapse, 20 a 30 s por take, andando reto.','wiclif',[]],
+ ['t12','Hyperlapses do pavilhão','cap','Hyperlapse 360 no corredor lotado','Câmera 360 no bastão acima da cabeça, andando devagar.','adriano',[]],
+ ['t13','Hyperlapses do pavilhão','let','"[XXX] mil fãs em 4 dias"','Traqueado no chão da entrada.','adriano',[]],
+ ['t14','Fãs com as credenciais','cap','Fãs mostrando a credencial colada na lente','Grande-angular bem perto; peça pro fã levar a credencial até a lente. 4 ou 5 fãs.','rafael',[]],
+ ['t15','Fãs com as credenciais','cap','No último fã, subir a câmera até o teto preto','Movimento contínuo pra cima, sem corte; segure 1 s no preto (é a transição pro Thunder).','rafael',[]],
+ ['t16','Estandes','cap','Estandes: fachadas, vitrines, action figures','Gimbal lento, 50/60p pra dar slow; detalhes bem de perto.','paulino',[]],
+ ['t17','Estandes','let','"[XXX] marcas parceiras"','Traqueado na fachada do estande.','adriano',[]],
+ ['t18','Ativação','cap','Ativação: fila, fã dentro, saída com a foto','Gimbal seguindo um fã do começo ao fim.','paulino',[]],
+ ['t19','Ativação','let','"[XX] mil pessoas na ativação"','Na entrada da ativação.','adriano',[]],
+ ['t20','Do último fã ao Thunder','cap','Thunder lotado abrindo a partir do teto preto','Começa apontado pro teto preto e desce revelando o palco.','samuel',['paulino']],
+ ['t21','Do último fã ao Thunder','vfx','Palco rachando em verde','Rachaduras de luz no piso e na estrutura.','ruan',['yan']],
+ ['t22','O palco treme','cap','Caixas de som, luzes e teto tremendo com o grave','Teleobjetiva nos detalhes, 60p, câmera solta pra pegar a vibração.','samuel',[]],
+ ['t23','O palco treme','cap','Contagem regressiva no telão, vista da plateia','Segure o zero: é o ponto do corte.','samuel',[]],
+ ['t24','O palco treme','cap','B-rolls abertos do Thunder no gimbal','Do fundo da plateia pro palco, movimento lento.','paulino',[]],
+ ['t25','O palco treme','vfx','Shake + rachaduras neon nas caixas','Tremor crescendo até a entrada dos atores.','ruan',['adriano']],
+ ['t26','O palco treme','let','"PALCO THUNDER · [3.000] LUGARES"','No telão, antes da contagem.','adriano',[]],
+ ['t27','Portal estilo Bifrost','cap','Entrada dos atores (com plate limpo antes)','Plano aberto travado no telão 5 s antes; depois siga os atores.','samuel',[]],
+ ['t28','Portal estilo Bifrost','vfx','Portal estilo Bifrost no palco','Telão brilha e os atores saem do portal.','ruan',['yan']],
+ ['t29','Portal estilo Bifrost','let','"[NOME DO ATOR] · [PERSONAGEM]"','Ao lado de cada ator.','adriano',[]],
+ ['t30','I love Brazil!','cap','Fala dos atores ("I love Brazil")','Teleobjetiva no rosto. Pedir o áudio da live.','samuel',[]],
+ ['t31','I love Brazil!','ed','Legenda animada palavra por palavra','','yan',['adriano']],
+ ['t32','B-roll do público no Thunder','cap','Plano aberto do público no Thunder','Gimbal ou drone interno (se liberado), do palco pra plateia.','paulino',['samuel']],
+ ['t33','B-roll do público no Thunder','cap','Braços, celulares e reações da plateia','Teleobjetiva, vários rostos.','samuel',[]],
+ ['t34','B-roll do público no Thunder','let','"LOTADO EM [XX] MINUTOS"','Flutuando sobre as mãos da plateia.','adriano',[]],
+ ['t35','Depoimentos em slow','cap','Depoimentos de 4 fãs cosplay','Lapela, fundo desfocado. Perguntas: há quanto tempo espera? o que sentiu? resume em uma frase.','rafael',[]],
+ ['t36','Depoimentos em slow','cap','Slow de fãs emocionados (lágrimas, abraços)','60/120p, teleobjetiva, sem pedir pose.','rafael',[]],
+ ['t37','Depoimentos em slow','ed','Tipografia em camadas nos depoimentos','Palavra-chave atrás e na frente da pessoa.','yan',['adriano']],
+ ['t38',"Artists' Valley",'cap',"Artists' Valley: mesas, nanquim, fã recebendo sketch",'Gimbal pelas mesas + mão desenhando bem de perto.','paulino',[]],
+ ['t39',"Artists' Valley",'let','"[XXX] artistas no Artists\' Valley"','Sobre a mesa do quadrinista.','adriano',[]],
+ ['t40','Autógrafos e acrílico na lente','cap','Autógrafos: fãs filmando, ator assinando','','vitor',[]],
+ ['t41','Autógrafos e acrílico na lente','cap','Acrílico na lente','Câmera colada atrás do acrílico, foco na caneta; ator olha pra lente no fim.','vitor',[]],
+ ['t42','Autógrafos e acrílico na lente','cap','Takes mais distantes da sessão de autógrafos','Teleobjetiva do fundo, pegando a fila e o palco.','rafael',[]],
+ ['t43','Autógrafos e acrílico na lente','vfx','Traço da assinatura virando neon','Rastrear a caneta e animar o traço.','ruan',['adriano']],
+ ['t44','Palco Omelete: os números','cap','Monitor da live com chat e contador','Câmera travada no monitor, 20 s.','vitor',[]],
+ ['t45','Palco Omelete: os números','let','"[XX] MIL AO VIVO · [XX] MILHÕES DE VIEWS"','Traqueado no contador da live.','adriano',['ruan']],
+ ['t46','Fãs emocionados no palco','cap','Fãs emocionados na grade (slow)','Lágrima, mão na boca, abraço. 60/120p.','vitor',['rafael']],
+ ['t47','Despedida no Palco Omelete','cap','Fala de encerramento dos atores','Áudio limpo; é a última fala do filme.','vitor',[]],
+ ['t48','Despedida no Palco Omelete','cap','B-roll pra cobrir a fala de despedida','Planos distantes do palco e da plateia.','rafael',[]],
+ ['t49','Match cuts de poderes','cap','Inserts de cosplay pros poderes: Ciclope, Capitão, Thor, Destino','Câmera travada, fundo limpo, 3 s antes e depois do gesto, e 3 s do fundo vazio.','rafael',[]],
+ ['t50','Match cuts de poderes','vfx','Poderes nos cosplays','Raio do Ciclope, escudo, raio do Thor, energia verde do Destino.','ruan',['adriano','yan']],
+ ['t51','Doom toma o trono','vfx','Doom 3D no trono + letreiro CCXP Marvel Day','','yan',['ruan']],
+ ['t52','Doom toma o trono','let','"1 DIA. [XXX] MIL FÃS. UM SÓ UNIVERSO."','Antes do letreiro.','adriano',[]],
+ ['t53','','ed','Montagem do filme principal','Ir adiantando durante o dia; 1ª versão sábado de manhã, final sábado até 18h.','yan',[]],
+ ['t54','','ed','Highlight do Marvel Day','Roteiro na aba Highlight. Entrega quinta à noite.','wiclif',[]],
+ ['t55','','ed','Ingest e backup de todos os cartões','No fim de cada bloco.','yan',['adriano']]
+].map(([id,sh,ty,t,how,o,hp])=>({id,sh,ty,t,how,o,hp}));
+const AGENDA=[['12h','Portões abrem',0],['12h15','Thunder · Marvel (a anunciar)',0],['12h30','Thunder · Marvel (a anunciar)',0],['16h','Thunder · Marvel (a anunciar)',0],['19h','Thunder · painel principal provável',1],['Noite','Highlight do dia (Wiclif)',0],['Sáb manhã','1ª versão do aftermovie',1],['Sáb 18h','Aftermovie final',1]];
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=id=>id.slice(1);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const ringSVG=(p,cls='')=>{const r=40,c=2*Math.PI*r;return `<div class="ring ${cls}"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="bgc" cx="48" cy="48" r="${r}"/><circle class="fgc" cx="48" cy="48" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><span>${Math.round(p*100)}%</span></div>`};
+
+/* ---------- estado ---------- */
+let me=store.get('doob-who',null);
+let checks=store.get('doob-checks-local',{});
+
+const person=k=>TEAM.find(t=>t.k===k);
+const isLead=()=>me&&person(me).roles.includes('lider');
+
+/* ---------- navegação ---------- */
+const ICON={hoje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',equipe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3.2"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 15c2.4-.4 4.6.8 5.5 3.5"/></svg>',roteiro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M8 5v4M13 5v4"/></svg>',hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>',refs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>'};
+const LAB={hoje:'Hoje',equipe:'Equipe',roteiro:'Roteiro',hl:'Highlight',refs:'Referências'};
+const seesHL=()=>me&&(isLead()||person(me).roles.includes('editor'));
+const views=()=>[...(isLead()?['hoje','equipe','roteiro']:['hoje','roteiro']),...(seesHL()?['hl']:[]),'refs'];
+let cur='hoje';
+const nav=()=>{const vs=views();if(!vs.includes(cur))cur='hoje';
+ const mk=(v)=>`<button data-v="${v}"${v===cur?' aria-current="page"':''}>${LAB[v]}</button>`;
+ $('#tabs').innerHTML=vs.map(mk).join('');
+ $('#bbar').innerHTML=vs.map(v=>`<button data-v="${v}"${v===cur?' aria-current="page"':''}>${ICON[v]}<span>${LAB[v]}</span></button>`).join('');
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+cur));
+ if(cur==='refs')playVisible()};
+const go=v=>{cur=v;try{history.replaceState(null,'','#'+v)}catch(e){}nav();window.scrollTo({top:0,behavior:'smooth'});renderCur()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&(b.closest('#tabs')||b.closest('#bbar')))go(b.dataset.v)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(views().includes(h)&&h!==cur){cur=h;nav();renderCur()}});
+const renderCur=()=>{if(cur==='hoje')renderHoje();if(cur==='equipe')renderEquipe()};
+
+/* ---------- quem está usando ---------- */
+let sug=null;
+const renderWho=()=>{$('#people').innerHTML=TEAM.map((t,i)=>`<button class="card person${sug===t.k?' sug':''}" data-who="${t.k}" style="animation-delay:${i*40}ms"><span class="av big" style="${avStyle(t)}">${avTxt(t)}</span><span><span class="nm">${esc(t.n)}</span><br><span class="rl">${esc(t.r)}</span></span></button>`).join('');
+ $('#whoSt').textContent=sug?`Reconhecemos tua conta: ${person(sug).n}. Confirma tocando no teu nome.`:''};
+const openWho=()=>{renderWho();$('#who').classList.add('open');setTimeout(()=>$('#people button')?.focus(),50)};
+$('#people').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(!b)return;me=b.dataset.who;store.set('doob-who',me);$('#who').classList.remove('open');setMe();nav();renderAll();toast(`Oi, ${person(me).n.split(' ')[0]}!`)});
+const setMe=()=>{if(!me)return;const p=person(me);$('#meAv').textContent=avTxt(p);$('#meAv').style.cssText=avStyle(p);$('#meNm').textContent=p.n.split(' ')[0]};
+$('#meBtn').addEventListener('click',openWho);
+
+/* ---------- tarefas ---------- */
+let claims=store.get('doob-claims-local',{});
+const shotOf=t=>t.sh?SHOTS.find(s=>s.h===t.sh):null;
+const frameNo=s=>{if(!s)return '';const p=SHARED.findIndex(o=>o.k===s.k);return p<0?'':String(p+1).padStart(2,'0')};
+const isDone=id=>!!(checks[id]&&checks[id].done);
+const takers=t=>[t.o,...((claims[t.id]||[]).filter(x=>x!==t.o))];
+const mine=(t,k)=>takers(t).includes(k);
+const tasksOf=k=>TASKS.filter(t=>mine(t,k));
+const prog=k=>{const ts=tasksOf(k);return ts.length?ts.filter(t=>isDone(t.id)).length/ts.length:0};
+const thumb=s=>s&&s.p.length?`<img src="sb/${s.p[0]}.jpg" alt="" loading="lazy">`:`<span class="tg"></span>`;
+const avMini=k=>{const p=person(k);return `<span class="av sm" style="${avStyle(p)}" title="${esc(p.n)}">${avTxt(p)}</span>`};
+const rowHTML=(t,opts={})=>{const d=isDone(t.id);const s=shotOf(t);const c=checks[t.id];const byOther=c&&c.done&&c.who&&c.who!==me?person(c.who):null;
+ return `<div class="row${d?' done':''}${opts.thumb===false?' nt':''}" data-tid="${t.id}"><button class="chk" role="checkbox" aria-checked="${d}" data-chk="${t.id}" aria-label="Feito: ${esc(t.t)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+ ${opts.thumb!==false?`<button class="th" data-frame="${s?s.k:''}" aria-label="${s?'Abrir quadro '+frameNo(s):'Tarefa geral'}"${s?'':' disabled'}>${thumb(s)}</button>`:''}
+ <div class="rb"><div class="rt"><span class="ty" style="--c:${TYC[t.ty]}">${TY[t.ty]}</span>${s?`<span class="fr">Quadro ${frameNo(s)}</span>`:''}</div><div class="tt">${esc(t.t)}</div>${t.how?`<div class="sub">${esc(t.how)}</div>`:''}
+ <div class="tw">${takers(t).map(avMini).join('')}${opts.claim?claimBtn(t):''}${byOther?`<span class="by">Feito por ${esc(byOther.n.split(' ')[0])}</span>`:''}</div></div></div>`};
+const claimBtn=t=>{if(!me)return '';if(t.o===me)return '<span class="own">Tua tarefa</span>';const has=(claims[t.id]||[]).includes(me);return `<button class="claim${has?' on':''}" data-claim="${t.id}">${has?'Na tua lista ✓':'+ Pegar'}</button>`};
+const groupByType=(ts,opts)=>Object.keys(TY).map(ty=>{const g=ts.filter(t=>t.ty===ty);return g.length?`<div class="group"><h4>${TY[ty]} · ${g.filter(t=>isDone(t.id)).length}/${g.length}</h4><div class="list">${g.map(t=>rowHTML(t,opts)).join('')}</div></div>`:''}).join('');
+const saveClaims=async id=>{store.set('doob-claims-local',claims);saveClaimRemote(id)};
+const refreshAll=()=>{renderCur();if(SH.classList.contains('open')&&SH.dataset.frame)openFrame(+SH.dataset.frame,true)};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-chk]');
+ if(b){const id=b.dataset.chk;const now=!isDone(id);
+  checks={...checks,[id]:{done:now,who:me,at:Date.now()}};
+  b.setAttribute('aria-checked',String(now));b.closest('.row').classList.toggle('done',now);if(now&&navigator.vibrate)try{navigator.vibrate(12)}catch(er){}
+  setTimeout(refreshAll,380);
+  store.set('doob-checks-local',checks);saveCheck(id,now);return}
+ const c=e.target.closest('[data-claim]');
+ if(c){const id=c.dataset.claim;const l=claims[id]||[];const has=l.includes(me);claims={...claims,[id]:has?l.filter(x=>x!==me):[...l,me]};toast(has?'Tirada da tua lista':'Adicionada na tua lista');await saveClaims(id);refreshAll();return}
+ const f=e.target.closest('[data-frame]');
+ if(f&&f.dataset.frame!==''){openFrame(+f.dataset.frame);return}
+ const st=e.target.closest('[data-story]');
+ if(st){openPerson(st.dataset.story)}});
+
+/* quadro: imagem + tarefas (captação, VFX, lettering, edição) */
+const openFrame=(k,keep)=>{const s=SHOTS[k];const ts=TASKS.filter(t=>t.sh===s.h);let i=0;
+ const html=`<div class="player"><img id="fi" src="${s.p.length?`sb/${s.p[0]}.jpg`:''}" alt="${esc(s.h)}"></div>${s.p.length>1?`<div class="parts" id="fp">${s.p.map((p,j)=>`<button data-j="${j}" aria-pressed="${j===0}">Imagem ${j+1}</button>`).join('')}</div>`:''}
+ <p class="fdesc">${esc(s.d)}</p>
+ ${ts.length?`<h3 class="fh">O que fazer neste quadro</h3><p class="fsub">Toque em <b>+ Pegar</b> para colocar na tua lista. Marque o círculo quando estiver feito.</p>${groupByType(ts,{thumb:false,claim:true})}`:'<p class="fsub">Sem tarefas neste quadro.</p>'}`;
+ if(keep){$('#shB').innerHTML=html}else{openSheet(`${frameNo(s)} · ${s.h}`,html)}
+ SH.dataset.frame=k;
+ const fp=$('#fp');if(fp)fp.addEventListener('click',ev=>{const b=ev.target.closest('[data-j]');if(!b)return;$('#fi').src=`sb/${s.p[+b.dataset.j]}.jpg`;fp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})};
+const openPerson=k=>{const p=person(k);const ts=tasksOf(k);const d=ts.filter(t=>isDone(t.id)).length;
+ openSheet(p.n,`<div class="pp"><span class="av xl" style="${avStyle(p)}">${avTxt(p)}</span><div><div class="rl">${esc(p.r)}</div><div class="pc">${d} de ${ts.length} feitos</div></div></div>${groupByType(ts,{})}`);SH.dataset.frame=''};
+
+/* ---------- hoje ---------- */
+const stories=()=>`<div class="stories" aria-label="Equipe">${TEAM.map(t=>{const p=prog(t.k);const C=2*Math.PI*31;return `<button class="story" data-story="${t.k}"><span class="sr"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="31" class="sbg"/><circle cx="34" cy="34" r="31" class="sfg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><span class="av" style="${avStyle(t)}">${avTxt(t)}</span></span><span class="sn">${esc(t.k===me?'Você':t.n.split(' ')[0])}</span></button>`}).join('')}</div>`;
+const renderHoje=()=>{if(!me)return;const p=person(me);const ts=tasksOf(me);const done=ts.filter(t=>isDone(t.id)).length;
+ $('#v-hoje').innerHTML=`${stories()}
+ <div class="hi"><span class="av xl" style="${avStyle(p)}">${avTxt(p)}</span><div><h1 id="h-hoje">Oi, ${esc(p.n.split(' ')[0])}.</h1><p class="lead" style="margin:2px 0 0">${esc(p.r)}</p></div></div>
+ 
+ <div class="card hero">${ringSVG(ts.length?done/ts.length:0)}<div><h3>Marvel Day · quinta, 3/12</h3><p>${done} de ${ts.length} feitos</p></div></div>
+ <div class="agenda" aria-label="Agenda do dia">${AGENDA.map(([t,d,k])=>`<div><div class="t${k?' k':''}">${t}</div><p>${esc(d)}</p></div>`).join('')}</div>
+ <h2>Tua lista</h2><p class="hint">Toque na miniatura para abrir o quadro. Quer ajudar em outra coisa? Abra o <a href="#roteiro" data-go="roteiro">Roteiro</a>, toque num quadro e pegue a tarefa.</p>
+ ${groupByType(ts,{})}`};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+
+/* ---------- equipe ---------- */
+const renderEquipe=()=>{if(!isLead())return;const all=TASKS.length,dn=TASKS.filter(t=>isDone(t.id)).length;
+ $('#v-equipe').innerHTML=`<h1 id="h-equipe">Equipe</h1><p class="lead">Visão geral do Marvel Day. Toque numa pessoa para ver a lista dela.</p>
+ <div class="card" style="padding:18px 20px;margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Todas as tarefas</span><span>${dn} de ${all}</span></div><div class="bar"><i style="width:${all?dn/all*100:0}%"></i></div>
+ <div class="tys">${Object.keys(TY).map(ty=>{const g=TASKS.filter(t=>t.ty===ty);const d=g.filter(t=>isDone(t.id)).length;return `<span><i style="background:${TYC[ty]}"></i>${TY[ty]} ${d}/${g.length}</span>`}).join('')}</div></div>
+ <div class="team">${TEAM.map(t=>{const ts=tasksOf(t.k);const d=ts.filter(x=>isDone(x.id)).length;return `<button class="card pcard" data-story="${t.k}"><span class="av big" style="${avStyle(t)}">${avTxt(t)}</span><span><span class="nm">${esc(t.n)}</span><br><span class="rl">${d} de ${ts.length} · ${esc(t.r.split(' · ').slice(-1)[0])}</span></span>${ringSVG(ts.length?d/ts.length:0,'mini')}</button>`}).join('')}</div>`};
+
+/* ---------- vídeo: carrega como blob (iPhone/Android) ---------- */
+const BLOBS={};
+const blobURL=async url=>{if(BLOBS[url])return BLOBS[url];const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);const b=await r.blob();const t=b.type&&b.type.startsWith('video')?b:new Blob([b],{type:'video/mp4'});return BLOBS[url]=URL.createObjectURL(t)};
+const loadVid=async(v,url,play)=>{v.dataset.want=url;const wrap=v.closest('.player');if(wrap)wrap.classList.add('loading');
+ try{const u=await blobURL(url);if(v.dataset.want!==url)return;v.src=u;if(play)v.play().catch(()=>{})}
+ catch(e){if(v.dataset.want===url){v.src=url;if(play)v.play().catch(()=>{})}}
+ finally{if(wrap)wrap.classList.remove('loading')}};
+
+/* ---------- referências ---------- */
+let rf='all';
+const chipsHTML=()=>`<button data-f="all" aria-pressed="${rf==='all'}">Todas</button>`+Object.entries(CAT).map(([k,v])=>`<button data-f="${k}" aria-pressed="${rf===k}">${v}</button>`).join('');
+const renderRefs=()=>{$('#chips').innerHTML=chipsHTML();const ids=Object.keys(R).filter(id=>rf==='all'||R[id].c===rf);
+ $('#refs').innerHTML=ids.length?ids.map((id,i)=>{const r=R[id];return `<button class="card rc" data-ref="${id}" style="animation-delay:${Math.min(i,8)*35}ms"><div class="m"><video data-src="v/${id}_loop.mp4" poster="f/${id}_p.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="n">ref ${num(id)}</span><span class="pl"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span></div><div class="b"><div class="w">${esc(r.w)}</div><div class="t">${esc(r.t)}</div><p class="u">${esc(r.p)}</p><div class="ac"><span class="pill">${CAT[r.c]}</span></div></div></button>`}).join(''):'<p class="empty">Nada nesse filtro.</p>';
+ observeVideos()};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;rf=b.dataset.f;renderRefs()});
+let io=null;
+const observeVideos=()=>{if(io)io.disconnect();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&cur==='refs'){if(!v.src&&!v.dataset.want)loadVid(v,v.dataset.src,true);else v.play().catch(()=>{})}else v.pause()}),{rootMargin:'100px'});document.querySelectorAll('#refs video').forEach(v=>io.observe(v))};
+const playVisible=()=>observeVideos();
+
+/* ---------- sheet: player ---------- */
+const SH=$('#sheet');let lastFocus=null;
+const openSheet=(title,html)=>{lastFocus=document.activeElement;$('#shT').textContent=title;$('#shB').innerHTML=html;SH.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('#shX').focus(),30)};
+const closeSheet=()=>{SH.dataset.frame='';SH.querySelectorAll('video').forEach(v=>v.pause());SH.classList.remove('open');document.body.style.overflow='';$('#shB').innerHTML='';if(lastFocus)lastFocus.focus()};
+$('#shX').onclick=closeSheet;SH.addEventListener('click',e=>{if(e.target===SH)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH.classList.contains('open'))closeSheet()});
+const openRef=id=>{const r=R[id];const ps=PARTS[id]||['01'];
+ openSheet(`ref ${num(id)} · ${r.t}`,`<div class="player"><video id="pv" poster="f/${id}_p.jpg" controls playsinline preload="none"></video><span class="ld">Carregando vídeo…</span></div>${ps.length>1?`<div class="parts" id="pp">${ps.map((p,i)=>`<button data-p="${p}" aria-pressed="${i===0}">Parte ${i+1}</button>`).join('')}</div>`:''}<div class="pinfo"><div><div class="lab">No vídeo</div><p>${esc(r.k)}</p></div><div><div class="lab">O que pegar para o Marvel Day</div><p>${esc(r.p)}</p></div></div><a class="go" href="${esc(r.u)}" target="_blank" rel="noopener">Abrir no Instagram</a>`);
+ const pp=$('#pp');if(pp)pp.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadVid($('#pv'),`v/${id}_${b.dataset.p}.mp4`,true)});loadVid($('#pv'),`v/${id}_${ps[0]}.mp4`,true)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ref]');if(b&&!b.closest('.sheet'))openRef(b.dataset.ref)});
+
+/* ---------- roteiro ---------- */
+const keyAct=a=>a>=3;
+const toS=t=>{const [m,ss]=t.split(':').map(Number);return m*60+ss};
+const fmt=x=>`${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`;
+const TOTAL=144;
+SHOTS.forEach((s,i)=>{s.k=i;s.dm=DEMO[s.h]||''});
+const BYT=SHOTS.slice().sort((x,y)=>toS(x.t)-toS(y.t));
+BYT.forEach((s,i)=>{s.dur=(i<BYT.length-1?toS(BYT[i+1].t):TOTAL)-toS(s.t)});
+const DEF=BYT.map(s=>({i:'s'+s.k,k:s.k}));
+const validOrd=o=>Array.isArray(o)&&o.length>0&&o.length<200&&o.every(x=>x&&typeof x.i==='string'&&/^[sd][a-z0-9]{1,16}$/.test(x.i)&&Number.isInteger(x.k)&&SHOTS[x.k]);
+const fillMissing=o=>{DEF.forEach((d,di)=>{if(!o.some(x=>x.i===d.i)){const prev=di?o.findIndex(x=>x.i===DEF[di-1].i):-1;o.splice(prev+1,0,{...d})}});return o};
+let SHARED=DEF.map(o=>({...o}));
+try{const raw=store.get('doob-order-cache',null);if(validOrd(raw))SHARED=fillMissing(raw.map(x=>({i:x.i,k:x.k})))}catch(e){}
+let order=SHARED.map(o=>({...o}));
+const isCopy=o=>o.i[0]==='d';
+let pubT=null,pubBusy=false;
+const setSaved=t=>{const sv=$('#saved');sv.hidden=!t;sv.textContent=t||''};
+const askPin=()=>new Promise(res=>{openSheet('PIN do Yan',`<p class="fsub">Só o Yan salva a ordem do roteiro para a equipe. Digite o PIN de 4 números.</p><form id="pinf"><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN" style="font:800 28px Inter,sans-serif;letter-spacing:.4em;text-align:center;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink)"><button class="btn" style="margin-top:12px;width:100%">Salvar para a equipe</button></form>`);const f=$('#pinf');setTimeout(()=>$('#pin').focus(),60);let done=false;f.addEventListener('submit',e=>{e.preventDefault();done=true;const v=$('#pin').value.trim();closeSheet();res(v)});const t=setInterval(()=>{if(!SH.classList.contains('open')){clearInterval(t);if(!done)res(null)}},300)});
+const publishOrder=async()=>{pubT=null;if(pubBusy){pubT=setTimeout(publishOrder,800);return}pubBusy=true;setSaved('Salvando para a equipe…');
+ try{if(!navigator.onLine){setSaved('Sem internet: a ordem fica salva aqui e sobe quando voltar.');pubBusy=false;window.addEventListener('online',()=>saveOrder(),{once:true});return}
+  let pin=store.get('doob-pin','');if(!pin){pubBusy=false;pin=await askPin();pubBusy=true;if(!pin){setSaved('Ordem salva só neste aparelho.');return}}
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/set_order`,{method:'POST',headers:SBH,body:JSON.stringify({pin,val:order.map(o=>({i:o.i,k:o.k}))})});
+  const ok=r.ok&&(await r.json())===true;
+  if(ok){store.set('doob-pin',pin);SHARED=order.map(o=>({...o}));store.set('doob-order-cache',SHARED);setSaved('Salvo para toda a equipe.')}
+  else{store.set('doob-pin','');setSaved('PIN errado. Mexa de novo na ordem para tentar outra vez.')}
+ }catch(e){setSaved('Não salvou agora. Tenta mexer de novo em instantes.')}
+ finally{pubBusy=false}};
+const saveOrder=()=>{clearTimeout(pubT);store.set('doob-order-cache',order);setSaved('Alteração pendente…');pubT=setTimeout(publishOrder,1500)};
+const hl=x=>esc(x).replace(/\[([^\]]+)\]/g,'<b>[$1]</b>');
+const dem=x=>String(x).split(/(\d[\d.,]*(?:\s*(?:MILHÕES|MIL|MINUTOS|LUGARES|MARCAS|ARTISTAS))?)/).map((p,i)=>i%2?`<em>${esc(p)}</em>`:esc(p)).join('');
+const openD=new Set();
+const sb=$('#sb');
+const canEditSB=()=>me==='yan';
+const renderSB=()=>{let acc=0;const ed=canEditSB();
+ $('#rlead').textContent=ed?'Marvel Day · aftermovie de cerca de 2:24. Arraste ou use ◀ ▶ para mudar a ordem; ⧉ duplica (a cópia fica em preto e branco). Só tu edita a ordem; ela salva para toda a equipe (pede teu PIN na primeira vez).':'Marvel Day · aftermovie de cerca de 2:24. Toque num quadro para ver o que filmar e pegar tarefas.';
+ $('#rseg').hidden=!ed;$('#r-sb .tools').hidden=!ed;$('#tline').hidden=!ed;if(!ed){$('#r-sb').hidden=false;$('#r-tx').hidden=true;$('#saved').hidden=true}
+ sb.classList.toggle('simple',!ed);
+ const list=ed?order:SHARED;
+ sb.innerHTML=list.map((o,pos)=>{const s=SHOTS[o.k];const st=acc;acc+=s.dur;const cp=isCopy(o);const id=o.i;const fict=s.tx&&/\[/.test(s.tx);
+ if(!ed)return `<article class="card shot" data-i="${id}" style="animation-delay:${Math.min(pos,8)*30}ms"><div class="mw">${s.p.length?`<img src="sb/${s.p[0]}.jpg" alt="" loading="lazy"><button class="zoom" data-z="${id}" aria-label="Ampliar: ${esc(s.h)}"></button>`:`<svg viewBox="0 0 160 90" role="img" aria-label="Quadro">${S[s.sc]()}</svg>`}</div><div class="hd"><span class="no">${String(pos+1).padStart(2,'0')}</span><h4>${esc(s.h)}</h4><span class="tcs">${fmt(st)}</span></div></article>`;
+ const media=s.p.length?`<img src="sb/${s.p[0]}.jpg" alt="" loading="lazy" draggable="false"><button class="zoom" data-z="${id}" aria-label="Ampliar: ${esc(s.h)}"></button>${s.p.length>1?`<span class="cnt">1/${s.p.length}</span>`:''}`:`<svg viewBox="0 0 160 90" role="img" aria-label="Quadro a gerar">${S[s.sc]()}</svg>`;
+ return `<article class="card shot${cp?' copy':''}" draggable="true" data-i="${id}" style="animation-delay:${Math.min(pos,8)*30}ms"><div class="mw">${cp?'<span class="flag cp">Cópia</span>':(s.up?`<span class="flag">${s.p.length?'Atualizar imagem':'Imagem nova'}</span>`:'')}${media}${s.dm?`<div class="ovl">${dem(s.dm)}${fict?'<br><small>número fictício</small>':''}</div>`:''}</div>
+ <div class="hd"><span class="no">${String(pos+1).padStart(2,'0')}</span><h4>${esc(s.h)}${cp?' <span class="cpl">(cópia)</span>':''}</h4><span class="pill${keyAct(s.a)?' red':''}">Ato ${s.a}</span></div>
+ <div class="ctl"><span class="tc">${fmt(st)} – ${fmt(st+s.dur)}</span><button class="ib" data-mv="-1" aria-label="Mover para trás"${pos===0?' disabled':''}>◀</button><button class="ib" data-mv="1" aria-label="Mover para frente"${pos===order.length-1?' disabled':''}>▶</button><button class="ib dup" aria-label="Duplicar" title="Duplicar">⧉</button>${cp?'<button class="ib del" aria-label="Apagar cópia" title="Apagar cópia">✕</button>':''}<button class="ib more" aria-expanded="${openD.has(id)}" aria-controls="d-${id}">${openD.has(id)?'Menos':'Detalhes'}</button></div>
+ <div class="det" id="d-${id}"${openD.has(id)?'':' hidden'}><p>${esc(s.d)}</p><div><div class="lab">Áudio</div><p>${esc(s.au)}</p></div>${s.tx?`<div class="tx">${hl(s.tx)}<small>Traqueado: ${esc(s.tw)}</small></div>`:''}${s.tr?`<div class="fx tr">Transição: ${esc(s.tr)}</div>`:''}${s.fx?`<div class="fx">Efeito: ${esc(s.fx)}</div>`:''}<div class="rr">${s.r.map(r=>`<button class="chipb ref" data-ref="${r}">ref ${num(r)}</button>`).join('')}</div></div></article>`}).join('');
+ const segs=[[24,'#8e8e93'],[32,'#8e8e93'],[28,'var(--red)'],[42,'var(--red)'],[18,'var(--red)']];$('#tline').innerHTML=segs.map(([w,c])=>`<i style="flex:${w};background:${c}"></i>`).join('');
+ renderTx()};
+const renderTx=()=>{$('#tx').innerHTML=(canEditSB()?order:SHARED).map((o,pos)=>{const s=SHOTS[o.k];return s.tx?`<tr><td>${String(pos+1).padStart(2,'0')} · ${esc(s.h)}${isCopy(o)?' (cópia)':''}</td><td>${esc(s.tw)}</td><td>${hl(s.tx)}</td><td>${esc(s.ref||'—')}</td></tr>`:''}).join('');
+ const RU=[['Um número, uma ideia','Número grande + rótulo de até 6 palavras.'],['2 a 3 segundos','O número sobe em contagem e trava.'],['Traqueado na cena','Mora numa superfície real: chão, telão, fachada, mesa.'],['Pronto antes','Templates com [XX]; quando chegar o oficial, só troca.']];$('#rules').innerHTML=RU.map(([b,d])=>`<div><b>${b}</b>${d}</div>`).join('')};
+const idx=id=>order.findIndex(o=>o.i===id);
+sb.addEventListener('click',e=>{const card=e.target.closest('.shot');if(!card)return;const id=card.dataset.i;
+ const z=e.target.closest('[data-z]');if(z){const L=canEditSB()?order:SHARED;const oo=L.find(o=>o.i===id);openFrame(oo.k);return}
+ if(!canEditSB())return;
+ const mv=e.target.closest('[data-mv]');if(mv){const f=idx(id);const t=Math.max(0,Math.min(order.length-1,f+(+mv.dataset.mv)));const [o]=order.splice(f,1);order.splice(t,0,o);saveOrder();renderSB();sb.querySelector(`.shot[data-i="${id}"] [data-mv="${mv.dataset.mv}"]`)?.focus();return}
+ if(e.target.closest('.dup')){const f=idx(id);const nid='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);order.splice(f+1,0,{i:nid,k:order[f].k});saveOrder();renderSB();toast('Cópia criada em preto e branco');return}
+ if(e.target.closest('.del')){order.splice(idx(id),1);openD.delete(id);saveOrder();renderSB();return}
+ const mo=e.target.closest('.more');if(mo){const d=document.getElementById('d-'+id);const sh=d.hidden;d.hidden=!sh;sh?openD.add(id):openD.delete(id);mo.setAttribute('aria-expanded',String(sh));mo.textContent=sh?'Menos':'Detalhes'}});
+let dragI=null;
+sb.addEventListener('dragstart',e=>{const c=e.target.closest('.shot');if(!c||!canEditSB())return;dragI=c.dataset.i;c.classList.add('drag');try{e.dataTransfer.setData('text/plain',dragI);e.dataTransfer.effectAllowed='move'}catch(er){}});
+sb.addEventListener('dragend',()=>{dragI=null;sb.querySelectorAll('.shot').forEach(x=>x.classList.remove('drag','before','after'))});
+sb.addEventListener('dragover',e=>{const c=e.target.closest('.shot');if(!c||!dragI)return;e.preventDefault();const r=c.getBoundingClientRect();const af=e.clientX>r.left+r.width/2;sb.querySelectorAll('.shot').forEach(x=>x.classList.remove('before','after'));if(c.dataset.i!==dragI)c.classList.add(af?'after':'before')});
+sb.addEventListener('drop',e=>{const c=e.target.closest('.shot');if(!c||!dragI)return;e.preventDefault();const tid=c.dataset.i;if(tid===dragI)return;const r=c.getBoundingClientRect();const af=e.clientX>r.left+r.width/2;const [o]=order.splice(idx(dragI),1);order.splice(idx(tid)+(af?1:0),0,o);dragI=null;saveOrder();renderSB()});
+$('#rst').onclick=()=>{order=DEF.map(o=>({...o}));openD.clear();saveOrder();renderSB();toast('Ordem original restaurada')};
+$('#saved').hidden=true;
+$('#tgl').onclick=()=>{const on=$('#tgl').getAttribute('aria-pressed')!=='true';$('#tgl').setAttribute('aria-pressed',String(on));sb.classList.toggle('nolet',!on)};
+$('#cpo').onclick=async()=>{let acc=0;const txt=order.map((o,i)=>{const s=SHOTS[o.k];const a=acc;acc+=s.dur;return `${String(i+1).padStart(2,'0')} · ${fmt(a)} · ${s.h}${isCopy(o)?' (cópia)':''}`}).join('\n');try{await navigator.clipboard.writeText(txt);toast('Ordem copiada')}catch(er){toast('Não deu para copiar aqui')}};
+$('#rseg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('#rseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#r-sb').hidden=b.dataset.r!=='sb';$('#r-tx').hidden=b.dataset.r!=='tx'});
+
+/* ---------- highlight ---------- */
+const HLSPEC=[['Entrega','Quinta à noite',1],['Duração','45 a 60 s',0],['Formato','Vertical 9:16',0],['Editor','Wiclif',0],['Tom','Hype + emoção',0],['Gancho','Intro 3D do Doom',1]];
+const HL=[
+ {t:'0:00 – 0:05',h:'Gancho: "I am Doom"',d:'Abre direto na intro 3D do Doom (Unreal, feita pelo Yan): ele desce pela luz de braços abertos e o título CCXP26 MARVEL DAY entra em 3D com fumaça verde. Cerca de 4,7 s com voz. Nada antes: o primeiro segundo é o vilão.',a:'Voz do Doom + impacto grave (já na intro).',x:'',img:'doom_v',vid:1,warn:'No recorte 9:16 o título corta nas laterais. Renderizar uma versão vertical ou afastar a câmera no Unreal.',r:['r08','r11']},
+ {t:'0:04 – 0:10',h:'A chegada',d:'Filas em hyperlapse, portões abrindo, credencial colada na lente. Cortes curtos, um por batida.',a:'Trilha entra; som ambiente da fila.',x:'',img:'p05',r:['r10','r19']},
+ {t:'0:10 – 0:17',h:'Vox pop',d:'Duas ou três falas bem curtas: "tô ansioso", "vim de longe", "esperei o ano inteiro". Legenda bold palavra por palavra.',a:'Falas dos fãs por cima da trilha baixa.',x:'',img:'p11',r:['r06','r14']},
+ {t:'0:17 – 0:25',h:'A feira',d:'Cosplays Marvel, estandes e a ativação. Um match cut de gesto entre dois cosplays para virar a energia.',a:'Trilha sobe.',x:'[XXX] MIL FÃS',img:'p07n',r:['r15','r09']},
+ {t:'0:25 – 0:33',h:'O Thunder treme',d:'Caixas de som e luzes tremendo, contagem no telão, público gritando. Shake de antecipação até o corte seco.',a:'Grave crescendo + contagem do público.',x:'',img:'p07',r:['r02','r07']},
+ {t:'0:33 – 0:44',h:'O clímax',d:'Atores entrando no palco, a fala "I love Brazil" com legenda e o público de braços erguidos. É o momento mais longo do vídeo.',a:'Grito do público + fala do ator.',x:'',img:'p09',r:['r06','r17','r05']},
+ {t:'0:44 – 0:52',h:'Fecho com emoção',d:'Fã emocionado em slow, último aplauso e saída à noite. Termina com o logo e o gancho para o dia seguinte.',a:'Trilha resolve; respiro.',x:'AMANHÃ: SENHOR DOS ANÉIS',img:'p18f',r:['r16','r18']}
+];
+const HLREFS=[
+ ['r09','Ritmo de recap do dia: um dia inteiro em menos de 30 s. É a régua de tamanho e de velocidade.'],
+ ['r06','Ator de filme de herói em turnê: legenda bold palavra por palavra e bastidor. Copiar o estilo da legenda.'],
+ ['r05','Vertical nativo com silhueta, luz e partículas. Referência de enquadramento 9:16 no palco.'],
+ ['r12','Trabalho da própria Doobfilms: lettering forte e números na tela ("+200 milhões de views").'],
+ ['r10','O próprio Wiclif: chegada da torcida e escala de evento brasileiro. Manter essa energia na abertura.'],
+ ['r17','Premiere entregue no dia seguinte: elenco andando para a câmera e falas curtas com legenda.'],
+ ['r02','O shake de antecipação antes da entrada: usar no bloco do Thunder.']
+];
+const hlhl=x=>esc(x).replace(/(\[[^\]]+\])/g,'<b>$1</b>');
+const renderHL=()=>{$('#hlspec').innerHTML=HLSPEC.map(([k,v,r])=>`<div><div class="k">${k}</div><div class="v${r?' r':''}">${esc(v)}</div></div>`).join('');
+ $('#hlbeats').innerHTML=HL.map((b,i)=>`<article class="card beat" style="animation-delay:${i*40}ms"><div class="ph">${b.vid?`<button class="zoom" data-doom="1" aria-label="Assistir a intro do Doom"></button><span class="play"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span>`:(b.img?`<button class="zoom" data-hz="${i}" aria-label="Ver imagem inteira: ${esc(b.h)}"></button><span class="exp" aria-hidden="true">⤢</span>`:'')}${b.img?`<img src="sb/${b.img}.jpg" alt="" loading="lazy">`:`<svg viewBox="0 0 90 160"><rect width="90" height="160" fill="#0f0f0f"/><path d="M20 70 l12 -8 l8 10 l14 -12 l10 14" stroke="#38d46a" stroke-width="2.5" fill="none"/><circle cx="45" cy="104" r="16" fill="#2a2a2a"/><path d="M29 150 Q45 112 61 150" fill="#1f3d26"/><text x="45" y="40" font-size="9" text-anchor="middle" fill="#fff" font-weight="900">I AM DOOM</text></svg>`}${b.x?`<div class="ovl">${hlhl(b.x)}</div>`:''}</div><div><div class="tm">${b.t}</div><h3>${esc(b.h)}</h3><p>${esc(b.d)}</p><div class="lab">Áudio</div><p>${esc(b.a)}</p>${b.x?`<div class="lab">Texto na tela</div><span class="tx">${hlhl(b.x)}</span>`:''}${b.warn?`<div class="note" style="margin:4px 0 8px"><b>Atenção</b>${esc(b.warn)}</div>`:''}${b.vid?`<button class="btn" data-doom="1" style="margin:0 0 10px">▶ Assistir a intro</button>`:''}<div class="rr">${b.r.map(r=>`<button class="chipb ref" data-ref="${r}">ref ${num(r)}</button>`).join('')}</div></div></article>`).join('');
+ $('#hlrefs').innerHTML=HLREFS.map(([id,g])=>{const r=R[id];return `<button class="card hr" data-ref="${id}"><div class="m"><img src="f/${id}_p.jpg" alt="" loading="lazy"></div><div class="b"><div class="w">ref ${num(id)} · ${esc(r.w)}</div><div class="t">${esc(r.t)}</div><p class="g">${esc(g)}</p></div></button>`}).join('')};
+
+document.addEventListener('click',e=>{const z=e.target.closest('[data-hz]');if(!z)return;const b=HL[+z.dataset.hz];openSheet(b.h,`<div class="player"><img src="sb/${b.img}.jpg" alt="${esc(b.h)}"></div><div class="pinfo"><div><div class="lab">${esc(b.t)}</div><p>${esc(b.d)}</p></div></div>`)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doom]');if(!b)return;
+ openSheet('Intro 3D · Doctor Doom',`<div class="player"><video id="dv" poster="sb/doom_h.jpg" controls playsinline preload="none"></video><span class="ld">Carregando vídeo…</span></div><div class="parts" id="dp"><button data-s="doom" aria-pressed="true">Original 16:9</button><button data-s="doom_9x16" aria-pressed="false">Recorte 9:16</button></div><div class="pinfo"><div><div class="lab">No highlight</div><p>Abre o vídeo. Cerca de 4,7 s, já com a voz.</p></div><div><div class="lab">Atenção no vertical</div><p>No recorte 9:16 o título CCXP26 MARVEL DAY corta nas laterais. Melhor renderizar uma versão vertical no Unreal.</p></div></div>`);
+ $('#dp').addEventListener('click',ev=>{const x=ev.target.closest('[data-s]');if(!x)return;$('#dp').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));loadVid($('#dv'),`v/${x.dataset.s}.mp4`,true)});loadVid($('#dv'),'v/doom.mp4',true)});
+
+/* ---------- temas ---------- */
+const SKINS=[['dark','Dark','O padrão',['#000','#1c1c1e','#e1141e']],['claro','Claro','Branco',['#f5f5f7','#fff','#e1141e']],['doob','Doobfilms','Amarelo',['#ffc21a','#fff8e1','#141414']],['thor','Thor','Azul',['#07122b','#0f1f45','#4fb3ff']],['vermelho','Vermelho','Vermelho escuro',['#1f0306','#36080d','#ff3b3b']],['verde','Verde dark','Verde',['#03120a','#0a2214','#38d46a']]];
+const applySkin=k=>{if(k)document.documentElement.setAttribute('data-skin',k);else document.documentElement.removeAttribute('data-skin');const m=document.querySelector('meta[name=theme-color]');const sk=SKINS.find(x=>x[0]===k);if(m)m.setAttribute('content',sk?sk[3][0]:'#000')};
+let skin=store.get('doob-skin','dark');applySkin(skin);
+const openSkins=()=>{openSheet('Tema do app',`<div class="skins" id="skins">${SKINS.map(([k,n,d,c])=>`<button class="sw" data-skin="${k}" aria-pressed="${skin===k}"><span class="pv" style="background:${c[0]}"><i style="background:${c[1]};width:58%;height:46px"></i><i style="background:${c[2]};width:22px;height:22px;border-radius:50%"></i></span><span class="nm">${n}<small>${d}</small></span></button>`).join('')}</div><p class="hint" style="margin-top:12px">O tema fica salvo neste aparelho.</p>`);
+ $('#skins').addEventListener('click',e=>{const b=e.target.closest('[data-skin]');if(!b)return;skin=b.dataset.skin;store.set('doob-skin',skin);applySkin(skin);$('#skins').querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))})};
+$('#skinBtn').addEventListener('click',openSkins);
+
+/* ---------- início ---------- */
+const renderAll=()=>{renderHoje();renderEquipe();renderSB();renderRefs();renderHL()};
+const h=location.hash.slice(1);if(['hoje','equipe','roteiro','hl','refs'].includes(h))cur=h;
+if(me&&person(me)){setMe();nav();renderAll()}else{me=null;nav();renderSB();renderRefs();openWho()}
+
+/* ---------- sincronização (Supabase) + fila offline ---------- */
+const SB_URL='https://skvnpwkxgycfrgztlvin.supabase.co';
+const SB_KEY='sb_publishable_evhwjuT6VGWICCNfHu3sFg_0x-J9UmB';
+const SBH={apikey:SB_KEY,'Content-Type':'application/json'};
+let queue=store.get('doob-queue',[]);
+let online=navigator.onLine,live=false;
+const setNet=()=>{const el=$('#net');if(!el)return;const n=queue.length;
+ if(!online){el.dataset.s='off';el.textContent=n?`Offline · ${n} pendente${n>1?'s':''}`:'Offline'}
+ else if(n){el.dataset.s='sync';el.textContent='Enviando…'}
+ else{el.dataset.s=live?'on':'sync';el.textContent=live?'Ao vivo':'Conectando…'}};
+const enqueue=(table,body)=>{queue=queue.filter(q=>!(q.table===table&&q.body.id===body.id));queue.push({table,body});store.set('doob-queue',queue);setNet();flush()};
+let flushing=false;
+const flush=async()=>{if(flushing||!queue.length||!navigator.onLine)return;flushing=true;
+ try{while(queue.length){const q=queue[0];const r=await fetch(`${SB_URL}/rest/v1/${q.table}?on_conflict=id`,{method:'POST',headers:{...SBH,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(q.body)});
+  if(!r.ok&&r.status<500){queue.shift()}else if(!r.ok){break}else queue.shift();store.set('doob-queue',queue);setNet()}}
+ catch(e){}finally{flushing=false;setNet()}};
+const saveCheck=(id,now)=>enqueue('checks',{id,done:now,who:me||'',at:Date.now()});
+const saveClaimRemote=id=>enqueue('claims',{id,who:claims[id]||[],at:Date.now()});
+const applyChecks=rows=>{const next={};rows.forEach(v=>{if(v&&typeof v.id==='string')next[v.id]={done:!!v.done,who:typeof v.who==='string'?v.who:'',at:Number(v.at)||0}});
+ queue.filter(q=>q.table==='checks').forEach(q=>{next[q.body.id]={done:q.body.done,who:q.body.who,at:q.body.at}});checks=next;store.set('doob-checks-local',checks)};
+const applyClaims=rows=>{const next={};rows.forEach(v=>{if(v&&typeof v.id==='string'&&Array.isArray(v.who))next[v.id]=v.who.filter(x=>typeof x==='string'&&person(x))});
+ queue.filter(q=>q.table==='claims').forEach(q=>{next[q.body.id]=q.body.who});claims=next;store.set('doob-claims-local',claims)};
+const applyOrder=val=>{if(!validOrd(val))return;SHARED=fillMissing(val.map(x=>({i:x.i,k:x.k})));store.set('doob-order-cache',SHARED);if(!pubT&&!pubBusy)order=SHARED.map(o=>({...o}))};
+const pull=async()=>{try{const g=p=>fetch(`${SB_URL}/rest/v1/${p}`,{headers:SBH}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const [c,cl,st]=await Promise.all([g('checks?select=id,done,who,at'),g('claims?select=id,who'),g('app_state?select=key,value&key=eq.order')]);
+ applyChecks(c);applyClaims(cl);if(st[0])applyOrder(st[0].value);renderCur();if(cur==='roteiro')renderSB();return true}catch(e){return false}};
+const startLive=()=>{if(!window.supabase||!window.supabase.createClient)return;try{
+ const cli=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+ cli.channel('doob').on('postgres_changes',{event:'*',schema:'public',table:'checks'},p=>{const v=p.new;if(v&&v.id&&!queue.some(q=>q.table==='checks'&&q.body.id===v.id)){checks={...checks,[v.id]:{done:!!v.done,who:typeof v.who==='string'?v.who:'',at:Number(v.at)||0}};store.set('doob-checks-local',checks);refreshAll()}})
+ .on('postgres_changes',{event:'*',schema:'public',table:'claims'},p=>{const v=p.new;if(v&&v.id&&Array.isArray(v.who)&&!queue.some(q=>q.table==='claims'&&q.body.id===v.id)){claims={...claims,[v.id]:v.who.filter(x=>typeof x==='string'&&person(x))};store.set('doob-claims-local',claims);refreshAll()}})
+ .on('postgres_changes',{event:'*',schema:'public',table:'app_state'},p=>{const v=p.new;if(v&&v.key==='order'){applyOrder(v.value);renderSB();renderCur()}})
+ .subscribe(s=>{live=s==='SUBSCRIBED';setNet();if(live)pull()})}catch(e){}};
+window.addEventListener('online',()=>{online=true;setNet();flush();pull()});
+window.addEventListener('offline',()=>{online=false;live=false;setNet()});
+setInterval(()=>{flush();if(!live&&navigator.onLine)pull()},20000);
+
+setNet();flush();pull().then(()=>{});startLive();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
