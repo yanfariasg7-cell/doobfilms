@@ -364,6 +364,43 @@ body.otherday #v-day{display:block!important}
 #v-day .dc p{margin:0;color:var(--mid);font-size:14px;line-height:1.45}
 #v-day .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--mid);margin-bottom:8px}
 #v-day .tag.y{background:color-mix(in srgb,var(--yel) 22%,transparent);color:var(--yel)}
+
+#v-day h2{margin:28px 0 12px}
+#v-day .dhero{background:linear-gradient(135deg,color-mix(in srgb,var(--yel) 20%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--yel) 45%,var(--line));border-radius:20px;padding:18px 20px;margin:16px 0 12px}
+#v-day .dhero .k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--yel)}
+#v-day .dhero h2{margin:6px 0 6px;font-size:22px}
+#v-day .dhero p{margin:0;color:var(--mid);line-height:1.45}
+#v-day .dose{border-left:3px solid var(--red);background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--mid)}
+#v-day .dose b{color:var(--ink)}
+#v-day .ag2{display:grid;gap:8px}
+#v-day .ai{display:grid;grid-template-columns:92px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+#v-day .ai.h1{border-color:color-mix(in srgb,var(--yel) 60%,var(--line))}
+#v-day .ai.h2{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+#v-day .ai .tm{font-weight:800;font-size:15px}
+#v-day .ai h3{margin:0;font-size:15px}
+#v-day .ai p{margin:2px 0 6px;color:var(--mid);font-size:13px;line-height:1.4}
+#v-day .tg{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mid);margin-top:4px}
+#v-day .tg.h1{background:var(--yelsoft);color:var(--yel)}
+#v-day .tg.h2{background:var(--redsoft);color:var(--red)}
+#v-day .tg.op{background:transparent;border:1px dashed var(--line)}
+#v-day .hlc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+#v-day .hh{display:flex;justify-content:space-between;align-items:center}
+#v-day .du{font-size:12px;color:var(--mid);font-weight:700}
+#v-day .hlc h3{margin:8px 0 4px;font-size:18px}
+#v-day .why{margin:0 0 12px;color:var(--mid);font-size:14px;line-height:1.45}
+#v-day .est{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#v-day .est li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding-top:8px;border-top:1px solid var(--line)}
+#v-day .est .ts{font-weight:800;font-size:13px;color:var(--yel)}
+#v-day .est b{font-size:14px}
+#v-day .est p{margin:2px 0 0;color:var(--mid);font-size:13px;line-height:1.4}
+#v-day .mom{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#v-day .mom li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+#v-day .mom.open li::before{content:"? ";color:var(--red);font-weight:800}
+#v-day .tm2{display:grid;gap:8px}
+@media(min-width:760px){#v-day .tm2{grid-template-columns:1fr 1fr}}
+#v-day .tr{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#v-day .tr img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px}
+#v-day .tr p{margin:2px 0 0;color:var(--mid);font-size:13px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -891,24 +928,96 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const $=q=>document.querySelector(q);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ===== Dias da CCXP ===== */
+const DOSE='Cada highlight gira em torno da grande atração, mas mostra a CCXP acontecendo. Divisão: cerca de <b>70% para a atração principal</b> e <b>30% para o dia</b> (fila, feira, cosplay, outros painéis). Os outros painéis entram como <b>flash de 1 a 3 segundos</b>: a entrada do convidado, a reação da plateia ou o telão. Nunca como bloco inteiro.';
 const DAYS=[
  {id:'03',dw:'Qui',t:'Marvel Day',live:1},
- {id:'04',dw:'Sex',t:'Senhor dos Anéis',palco:'Painel Fellowship Forever no Palco Thunder: elenco da Sociedade do Anel reunido.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.']]},
- {id:'05',dw:'Sáb',t:'Percy Jackson',palco:'Painel de Percy Jackson no Palco Thunder.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.'],['Entrega final · Aftermovie Marvel Day','Versão final do filme do dia 03, com os ajustes do cliente.']]},
- {id:'06',dw:'Dom',t:'Harry Potter',palco:'Harry Potter no Palco Thunder. Duna também está neste dia.',ent:[['Highlight 1','Roteiro em criação. O Yan manda as ideias.'],['Highlight 2','Roteiro em criação. O Yan manda as ideias.']]}
+ {id:'04',dw:'Sex',t:'Senhor dos Anéis',sub:'2 highlights',
+  hero:['Fellowship Forever · 20h','Elijah Wood, Dominic Monaghan, Billy Boyd e John Rhys-Davies. É o último painel do dia e acontece no ano em que A Sociedade do Anel faz 25 anos nos cinemas.'],
+  ag:[
+   ['18h','Christopher Lloyd','De Volta para o Futuro','h2','Highlight 2 (recomendado)'],
+   ['19h','Todd McFarlane','Quadrinhos · Spawn','ev','Flash do dia · alternativa ao H2'],
+   ['20h','Fellowship Forever','Elijah Wood, Dominic Monaghan, Billy Boyd e John Rhys-Davies','h1','Highlight 1']
+  ],
+  agNote:'A grade do Thunder antes das 18h ainda não chegou. Quando a Omelete passar, entra aqui.',
+  hl:[
+   {n:'Highlight 1',t:'Fellowship Forever',dur:'~75s',why:'A grande atração do dia: os 4 atores da Sociedade juntos no palco, no ano de 25 anos do filme. É o painel que fecha a sexta.',
+    est:[['0–8s','Abertura do dia','Fãs com capas, orelhas élficas e livros na fila. Feira cheia de dia.'],['8–20s','A CCXP acontecendo','Flashes de Christopher Lloyd e Todd McFarlane no Thunder (1–2s cada), cosplay, stands.'],['20–30s','Expectativa','Luz baixando, telão, plateia gritando os nomes.'],['30–60s','O painel','Entrada dos 4, a reação da plateia, as falas mais fortes e a química entre eles.'],['60–75s','Fechamento','Plateia de pé, momento emocional e o lettering final.']]},
+   {n:'Highlight 2',t:'Christopher Lloyd',dur:'~60s',why:'Nostalgia que todo mundo entende. Às 18h dá tempo de editar antes do Fellowship começar. Se a Omelete preferir quadrinhos, troca por Todd McFarlane (19h).',
+    est:[['0–10s','O dia','Feira, fila do Thunder, cosplays de Doc Brown e Marty.'],['10–45s','O painel','Entrada do Lloyd, reação da plateia e as melhores falas.'],['45–60s','Fechamento','Plateia aplaudindo, um flash do McFarlane chegando e o lettering.']]}
+  ],
+  mom:['Todd McFarlane (19h): entrada e reação da plateia, só como flash','Cosplays do dia: hobbits, elfos, Gandalf, Doc Brown e Marty','Feira e stands com movimento','Fila e plateia do Thunder','Palco Omelete: os convidados do Thunder costumam passar lá depois do painel'],
+  team:[['samuel','Thunder das 18h às 21h (Lloyd, McFarlane e Fellowship). Plano do palco e reações.'],['vitor','Palco Omelete: pega os convidados do Thunder quando subirem lá.'],['rafael','Cosplayers temáticos e depoimentos na fila do Fellowship.'],['paulino','Drone e gimbal na feira à tarde. Às 19h40 vai pro Thunder como 2ª câmera na entrada do Fellowship.'],['adriano','Hyperlapse 360 da fila do Thunder e apoio na edição do H2.'],['wiclif','Edita o H2 (Lloyd) a partir das 19h e o H1 depois das 21h.'],['ruan','Letterings dos dois highlights prontos antes do dia.'],['yan','Aprova os cortes. Atenção: sexta à noite é quando fecha a 1ª versão do aftermovie Marvel, que sai sábado de manhã.']],
+  ent:[['Highlight 2 · Christopher Lloyd','Mesma noite.'],['Highlight 1 · Fellowship Forever','Prazo a confirmar com a Omelete. O painel termina por volta das 21h.'],['Aftermovie Marvel Day · 1ª versão','Sábado de manhã.']],
+  open:['H2: Christopher Lloyd ou Todd McFarlane?','Grade do Thunder antes das 18h','Prazo de entrega do H1']},
+ {id:'05',dw:'Sáb',t:'Percy · Vought · Stallone',sub:'2 highlights',hrs:'Evento das 11h às 21h',
+  hero:['Prime Video e Paramount+ · 18h30 às 21h','A noite tem dois painéis grandes seguidos: Vought: A Origem (Jensen Ackles e Aya Cash) com Matador de Aluguel 2 (Jake Gyllenhaal), e depois Sylvester Stallone e Samuel L. Jackson fechando o sábado.'],
+  ag:[
+   ['11h','Percy Jackson','Exibição do episódio 7 com Giovanna Pagano · sem elenco','ev','Abertura do dia'],
+   ['15h / 15h45','Alok + Free Fire: Daybreak','','ev','Flash de energia e música'],
+   ['17h30','Globoplay','','ev','Flash do dia'],
+   ['18h30 / 18h45','Prime Video','Vought: A Origem (Jensen Ackles, Aya Cash) · Matador de Aluguel 2 (Jake Gyllenhaal)','h1','Highlight 1'],
+   ['19h45 / 20h','Paramount+','Sylvester Stallone e Samuel L. Jackson · último painel do dia','h2','Highlight 2']
+  ],
+  agNote:'Recomendação: Vought + Stallone. O painel de Percy Jackson não tem elenco e rende pouco sozinho, então vira a abertura do dia nos dois highlights.',
+  hl:[
+   {n:'Highlight 1',t:'Prime Video · Vought: A Origem',dur:'~75s',why:'Ackles e Cash têm uma base de fãs enorme no Brasil, e o Gyllenhaal entra no mesmo painel. O highlight é do painel da Prime inteiro, com Vought no centro.',
+    est:[['0–10s','Abertura do dia','Portões às 11h, Percy Jackson no telão, fila do Thunder.'],['10–22s','A CCXP acontecendo','Flash do Alok (energia da plateia), cosplays de The Boys e feira.'],['22–65s','O painel','Entrada do Ackles e da Cash, a reação da plateia, Gyllenhaal e as falas fortes.'],['65–75s','Fechamento','Plateia gritando e o lettering.']]},
+   {n:'Highlight 2',t:'Stallone + Samuel L. Jackson',dur:'~75s',why:'Dois ícones juntos fechando o sábado: o momento mais "uau" do dia.',
+    est:[['0–10s','Expectativa','Thunder lotado, a virada entre a Prime e a Paramount+, cosplays de Rocky e Rambo.'],['10–60s','O painel','Entrada dos dois, plateia de pé e as melhores falas e interações.'],['60–75s','Fechamento do sábado','Plateia saindo eufórica, drone ou pavilhão à noite, e o lettering.']]}
+  ],
+  mom:['Percy Jackson (11h): abertura do dia, telão e plateia','Alok + Free Fire (15h): energia, luz e plateia pulando','Globoplay (17h30): só um flash','Cosplays: The Boys, Percy Jackson, Rocky e Rambo','Palco Omelete: os convidados da Prime e da Paramount+ costumam passar lá depois'],
+  team:[['samuel','Percy às 11h (abertura). Depois, Thunder das 18h às 21h (Prime e Paramount+).'],['vitor','Palco Omelete: Ackles, Cash, Gyllenhaal, Stallone e Jackson, se subirem lá.'],['rafael','Cosplays de The Boys, Percy Jackson e Rocky, e depoimentos na fila.'],['paulino','Drone e gimbal na feira. Alok às 15h (plateia). A partir das 18h, 2ª câmera no Thunder.'],['adriano','Hyperlapse 360 da fila de manhã. À noite, edita o H2 (Stallone).'],['wiclif','Edita o H1 (Vought) a partir de ~19h45.'],['ruan','Letterings dos dois highlights prontos antes do dia.'],['yan','Fecha o aftermovie Marvel até as 18h. Depois revisa os dois highlights.']],
+  ent:[['Aftermovie Marvel Day · versão final','Antes das 18h, quando começam os dois painéis grandes.'],['Highlight 1 · Vought','Mesma noite.'],['Highlight 2 · Stallone','Mesma noite ou no domingo de manhã (confirmar).']],
+  open:['Horários exatos: 18h30 ou 18h45? 19h45 ou 20h?','O Gyllenhaal entra no mesmo painel da Prime?','A Omelete aprova a dupla Vought + Stallone?','Prazo do H2']},
+ {id:'06',dw:'Dom',t:'Harry Potter',sub:'2 highlights',hrs:'Evento das 11h às 20h',
+  hero:['HBO Max · Harry Potter · 18h30','Nick Frost, Daniel Rigby e Francesca Gardiner. É o último painel da CCXP26 e fecha os 4 dias.'],
+  ag:[
+   ['14h15','Crunchyroll','Emicida','op','Opção B para o H2'],
+   ['15h15','TV Globo','Marta e Avenida Brasil 2','h2','Highlight 2 (recomendado)'],
+   ['17h30','Prime Video nacional','','ev','Flash do dia'],
+   ['18h30','HBO Max · Harry Potter','Nick Frost, Daniel Rigby, Francesca Gardiner · encerra a CCXP','h1','Highlight 1'],
+   ['a confirmar','Duna','Informação interna da Omelete, ainda não divulgada','op','Se confirmar, vira forte candidato a H2']
+  ],
+  agNote:'Duna: não achei nada público sobre o painel na CCXP26, então fica como informação interna da Omelete. Duna: Parte Três estreia no Brasil em 17/12, 11 dias depois da CCXP. Se o painel acontecer, é forte candidato a H2, ou entra junto com Harry Potter no mesmo bloco da Warner/HBO.',
+  hl:[
+   {n:'Highlight 1',t:'Harry Potter · encerramento da CCXP',dur:'~90s',why:'Além de ser a grande atração do dia, é o fim da CCXP. O vídeo pode fechar os 4 dias.',
+    est:[['0–10s','O último dia','Portões abrindo, fila e cosplays de Hogwarts (capas, varinhas, cachecóis das casas).'],['10–25s','A CCXP acontecendo','Flashes da Globo, do Emicida e da Prime nacional, e da feira.'],['25–70s','O painel','Entrada do Nick Frost e do elenco, a reação da plateia e as falas mais fortes.'],['70–90s','Fim de CCXP','Plateia de pé, pavilhão esvaziando, drone e o lettering de encerramento.']]},
+   {n:'Highlight 2',t:'TV Globo · Marta e Avenida Brasil 2',dur:'~60s',why:'O maior apelo de público do dia fora Harry Potter. Se a Omelete preferir o lado geek, troca por Emicida (Crunchyroll, 14h15). Se Duna for confirmado, Duna passa na frente.',
+    est:[['0–10s','O dia','Feira, fila e plateia chegando.'],['10–50s','O painel','Entrada da Marta e do elenco de Avenida Brasil 2, a reação e as melhores falas.'],['50–60s','Fechamento','Aplausos e o lettering.']]}
+  ],
+  mom:['Emicida (Crunchyroll, 14h15): flash de plateia','Prime Video nacional (17h30): só um flash','Cosplays de Hogwarts','Fim de CCXP: pavilhão esvaziando, drone e hyperlapse','Palco Omelete: os convidados do Thunder costumam passar lá depois'],
+  team:[['samuel','Thunder das 14h às 20h (Globo, Prime nacional e Harry Potter).'],['vitor','Palco Omelete: Marta, elenco de Avenida Brasil 2 e Harry Potter, se subirem lá.'],['rafael','Cosplays de Hogwarts e depoimentos na fila de Harry Potter.'],['paulino','Drone e gimbal da feira. A partir das 18h, 2ª câmera no Thunder. No fim, drone do encerramento.'],['adriano','Hyperlapse 360 da CCXP esvaziando no fim e apoio na edição do H1.'],['wiclif','Edita o H2 (Globo) às 16h e o H1 a partir de ~19h30.'],['ruan','Letterings, incluindo um lettering de encerramento da CCXP.'],['yan','Revisa e aprova os dois highlights.']],
+  ent:[['Highlight 2 · TV Globo','Mesma tarde.'],['Highlight 1 · Harry Potter','Prazo a confirmar com a Omelete.']],
+  open:['H2: Globo, Emicida ou Duna?','Duna: horário e confirmação','Prazo do H1']}
 ];
 let curDay=(()=>{try{return localStorage.getItem('doob-day')||'03'}catch(e){return '03'}})();
+const TN={samuel:'Samuel',vitor:'Vitor',yan:'Yan',adriano:'Adriano',wiclif:'Wiclif',ruan:'Ruan',rafael:'Rafael',paulino:'Paulino'};
 function renderDays(){
  $('#days').innerHTML=DAYS.map(d=>`<button data-day="${d.id}" aria-pressed="${d.id===curDay}"><b>${d.id}</b>${d.t}</button>`).join('');
  const d=DAYS.find(x=>x.id===curDay)||DAYS[0];
  $('#dayLbl').textContent=`CCXP26 · ${d.t} · ${d.dw} ${d.id}.12`;
  document.body.classList.toggle('otherday',!d.live);
- if(!d.live){
-  $('#v-day').innerHTML=`<h1>${d.t}</h1><p class="lead">${d.dw}, ${d.id}/12 · só highlights neste dia.</p>
-  <h2>Entregas</h2><div class="dl">${d.ent.map((e,i)=>`<div class="dc"><span class="tag${i<2?' y':''}">${i<2?'Highlight':'Entrega'}</span><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p></div>`).join('')}</div>
-  <h2>No Palco Thunder</h2><div class="dl"><div class="dc"><p>${esc(d.palco)}</p></div></div>
-  <p class="hint">Roteiro, storyboard, tarefas e referências deste dia entram aqui assim que forem fechados.</p>`;
- }
+ if(d.live)return;
+ const tag=(k,l)=>`<span class="tg ${k}">${esc(l)}</span>`;
+ $('#v-day').innerHTML=`
+ <h1>${esc(d.t)}</h1><p class="lead">${d.dw}, ${d.id}/12 · ${esc(d.sub)}${d.hrs?' · '+esc(d.hrs):''}</p>
+ <div class="dhero"><span class="k">A grande atração</span><h2>${esc(d.hero[0])}</h2><p>${esc(d.hero[1])}</p></div>
+ <div class="dose"><b>Regra da dosagem.</b> ${DOSE}</div>
+ <h2>Palco Thunder</h2>
+ <div class="ag2">${d.ag.map(a=>`<div class="ai ${a[3]}"><div class="tm">${esc(a[0])}</div><div class="bd"><h3>${esc(a[1])}</h3>${a[2]?`<p>${esc(a[2])}</p>`:''}${tag(a[3],a[4])}</div></div>`).join('')}</div>
+ <p class="hint">${esc(d.agNote)}</p>
+ <h2>Highlights</h2>
+ ${d.hl.map(h=>`<div class="hlc"><div class="hh"><span class="tg ${h.n.endsWith('1')?'h1':'h2'}">${h.n}</span><span class="du">${h.dur}</span></div><h3>${esc(h.t)}</h3><p class="why">${esc(h.why)}</p>
+ <ol class="est">${h.est.map(e=>`<li><span class="ts">${e[0]}</span><div><b>${esc(e[1])}</b><p>${esc(e[2])}</p></div></li>`).join('')}</ol></div>`).join('')}
+ <h2>Momentos do evento</h2><p class="hint" style="margin-top:-6px">Não é pra cobrir tudo. É o que mostra a CCXP viva em volta da atração.</p>
+ <ul class="mom">${d.mom.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
+ <h2>Quem faz o quê</h2>
+ <div class="tm2">${d.team.map(t=>`<div class="tr"><img src="img/av_${t[0]}.jpg?v=2" alt=""><div><b>${TN[t[0]]}</b><p>${esc(t[1])}</p></div></div>`).join('')}</div>
+ <h2>Entregas</h2>
+ <div class="dl">${d.ent.map(e=>`<div class="dc"><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p></div>`).join('')}</div>
+ <h2>Em aberto</h2>
+ <ul class="mom open">${d.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>
+ <p class="hint">Fonte: informações da Omelete (01/12). Algumas ainda não foram divulgadas ao público.</p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;curDay=b.dataset.day;try{localStorage.setItem('doob-day',curDay)}catch(_){}try{renderDays()}catch(e){console.error(e)}window.scrollTo({top:0,behavior:'smooth'})});
 try{renderDays()}catch(e){console.error(e)}
